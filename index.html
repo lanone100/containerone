@@ -1,10 +1,13 @@
 <!DOCTYPE html>
-<html lang="zh-TW" data-theme="light">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<!-- saved from url=(0041)https://lanone100.github.io/containerone/ -->
+<html lang="zh-TW" data-theme="light"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#e9efff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
+<meta name="format-detection" content="telephone=no">
 <title>貨櫃裝載計算表</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="./貨櫃裝載計算表_files/css2" rel="stylesheet">
 <style>
 /* ═══════════════════════════════════════
    LIGHT MODE tokens  (default)
@@ -85,7 +88,7 @@
    Base
 ═══════════════════════════════════════ */
 body {
-  font-family: 'Noto Sans TC', -apple-system, sans-serif;
+  font-family: 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', -apple-system, sans-serif;
   background: var(--bg);
   color: var(--t1);
   min-height: 100vh;
@@ -282,7 +285,7 @@ body {
   font-weight: 400;
   color: var(--t4);
   margin-top: 2px;
-  font-family: 'Noto Sans TC', sans-serif;
+  font-family: 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', sans-serif;
   display: block;
 }
 .type-tab.active .sub { color: rgba(0,122,255,0.65); }
@@ -388,7 +391,7 @@ body {
   padding: 15px 20px;
   font-size: 16px;
   font-weight: 600;
-  font-family: 'Noto Sans TC', sans-serif;
+  font-family: 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', sans-serif;
   cursor: pointer;
   margin-top: 14px;
   letter-spacing: 0.01em;
@@ -600,7 +603,7 @@ tr.best-row-tr td:first-child { color: var(--accent); font-weight: 600; }
   border-radius: 20px;
   margin-left: 5px;
   vertical-align: middle;
-  font-family: 'Noto Sans TC', sans-serif;
+  font-family: 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', sans-serif;
 }
 
 .warn-text { color: var(--warn) !important; font-weight: 600; }
@@ -609,9 +612,26 @@ tr.best-row-tr td:first-child { color: var(--accent); font-weight: 600; }
 /* ═══════════════════════════════════════
    View tabs — segmented control
 ═══════════════════════════════════════ */
+/* 3D view controls */
+#d3-canvas { touch-action: none; cursor: grab; }
+#d3-canvas:active { cursor: grabbing; }
+.d3-bar { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.d3-btn {
+  border:none; background:var(--bg2); color:var(--t2);
+  border-radius:8px; padding:7px 10px; font-size:12px; font-weight:500;
+  cursor:pointer; font-family:'Noto Sans TC',sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+.d3-btn:active { transform: scale(0.95); }
+.d3-slider { display:flex; align-items:center; gap:10px; margin-top:10px; font-size:12px; color:var(--t3); }
+.d3-slider span:first-child { width:78px; flex-shrink:0; }
+.d3-slider input { flex:1; accent-color: var(--accent); }
+.d3-slider b { width:64px; text-align:right; font-family:'JetBrains Mono',monospace; color:var(--t1); font-weight:600; }
+.d3-hint { font-size:11px; color:var(--t3); margin-top:8px; }
+
 .view-tabs {
   display: grid;
-  grid-template-columns: repeat(4,1fr);
+  grid-template-columns: repeat(5,1fr);
   margin-bottom: 14px;
   background: var(--bg2);
   border-radius: 10px;
@@ -710,8 +730,273 @@ canvas { display: block; }
 .result-section.visible .card:nth-child(2) { animation-delay: 0.16s; }
 
 /* ═══════════════════════════════════════
-   Dark mode status-bar color meta update
+   GLASSMORPHISM 玻璃擬態主題
 ═══════════════════════════════════════ */
+:root, [data-theme="light"] {
+  --glass:        rgba(255,255,255,0.38);
+  --glass-strong: rgba(255,255,255,0.55);
+  --glass-soft:   rgba(255,255,255,0.22);
+  --glass-border: rgba(255,255,255,0.65);
+  --glass-edge:   rgba(255,255,255,0.90);
+  --glass-shadow: 0 8px 32px rgba(31,38,135,0.14);
+  --canvas-bg:    rgba(255,255,255,0.30);
+  --bg-grad:
+    radial-gradient(circle at 12% 18%, #a5c8ff 0, transparent 42%),
+    radial-gradient(circle at 88% 12%, #f5b8e6 0, transparent 40%),
+    radial-gradient(circle at 78% 78%, #9fe8d0 0, transparent 45%),
+    radial-gradient(circle at 18% 88%, #ffd9a8 0, transparent 42%),
+    linear-gradient(135deg, #e9efff 0%, #f6ecff 50%, #e6fbf4 100%);
+}
+[data-theme="dark"] {
+  --glass:        rgba(30,32,48,0.42);
+  --glass-strong: rgba(40,42,62,0.60);
+  --glass-soft:   rgba(255,255,255,0.06);
+  --glass-border: rgba(255,255,255,0.14);
+  --glass-edge:   rgba(255,255,255,0.22);
+  --glass-shadow: 0 8px 32px rgba(0,0,0,0.45);
+  --canvas-bg:    rgba(10,12,24,0.35);
+  --bg-grad:
+    radial-gradient(circle at 12% 18%, #1e3a8a 0, transparent 45%),
+    radial-gradient(circle at 88% 12%, #6b21a8 0, transparent 42%),
+    radial-gradient(circle at 78% 80%, #0f766e 0, transparent 45%),
+    radial-gradient(circle at 15% 90%, #9a3412 0, transparent 40%),
+    linear-gradient(135deg, #0b1020 0%, #140b24 50%, #06161a 100%);
+}
+
+/* 背景：固定的彩色光暈，讓玻璃有東西可以「透」 */
+body { background: transparent; }
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: -1;
+  background: var(--bg-grad);
+  background-attachment: fixed;
+}
+
+/* 共用玻璃質感 */
+.header,
+.card,
+.canvas-wrap,
+#info-detail {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-edge);
+}
+.header { border-width: 0 0 1px 0; background: var(--glass-strong); }
+.card   { border-radius: 22px; }
+.card-head { border-bottom: 1px solid var(--glass-border); }
+
+/* 分段切換鈕（貨櫃類型、視圖分頁） */
+.type-tabs, .view-tabs {
+  background: var(--glass-soft);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.type-tab.active, .vtab.active {
+  background: var(--glass-strong);
+  box-shadow: 0 4px 14px rgba(31,38,135,0.12), inset 0 1px 0 var(--glass-edge);
+}
+
+/* 輸入欄位 */
+.field input, .field select {
+  background: var(--glass-soft);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.field input:focus, .field select:focus { background: var(--glass-strong); }
+
+/* 3D 控制按鈕、主題按鈕 */
+.d3-btn, .theme-btn {
+  background: var(--glass-soft);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.toggle-track { background: var(--glass-strong); border: 1px solid var(--glass-border); }
+
+/* 計算按鈕：帶光澤的半透明藍 */
+.calc-btn {
+  background: linear-gradient(180deg, rgba(26,140,255,0.88), rgba(0,101,224,0.88));
+  border: 1px solid rgba(255,255,255,0.45);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+/* 最佳結果卡：彩色玻璃 */
+.best-card,
+[data-theme="dark"] .best-card {
+  background: linear-gradient(145deg, rgba(0,122,255,0.72) 0%, rgba(94,92,230,0.68) 55%, rgba(48,209,88,0.62) 100%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255,255,255,0.45);
+  box-shadow: 0 10px 36px rgba(31,38,135,0.25), inset 0 1px 0 rgba(255,255,255,0.55);
+}
+.best-stats-row { border: 1px solid rgba(255,255,255,0.25); }
+
+/* 表格 */
+th { background: var(--glass-soft); border-bottom: 1px solid var(--glass-border); }
+td { border-bottom: 1px solid var(--glass-border); }
+
+/* 不支援毛玻璃的瀏覽器：改用較不透明的底色，確保文字看得清楚 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .header, .card, .canvas-wrap, #info-detail { background: var(--surface); }
+}
+/* ═══════════════════════════════════════
+   RESPONSIVE 響應式版面
+   手機 < 700px：直式單欄
+   平板 700–1023px：單欄加寬
+   電腦 ≥ 1024px：橫式（左：輸入／右：結果）
+   大螢幕 ≥ 1400px：結果區再分左右兩欄
+═══════════════════════════════════════ */
+@media (min-width: 700px) and (max-width: 1023px) {
+  .header-inner, .main { max-width: 780px; }
+  .main { padding: 18px 24px; }
+}
+
+@media (min-width: 1024px) {
+  .header { padding: 14px 28px 12px; }
+  .header-inner { max-width: 1480px; }
+  .header h1 { font-size: 18px; }
+
+  .main {
+    max-width: 1480px;
+    padding: 22px 28px 28px;
+    display: grid;
+    grid-template-columns: minmax(340px, 400px) minmax(0, 1fr);
+    gap: 26px;
+    align-items: start;
+  }
+
+  /* 左欄：輸入區固定在畫面上，捲動結果時一直看得到 */
+  .col-input {
+    position: sticky;
+    top: 80px;
+    max-height: calc(100vh - 96px);
+    overflow-y: auto;
+    margin: 0 -8px;
+    padding: 0 8px 12px;
+    scrollbar-width: thin;
+  }
+
+  /* 右欄：結果區 */
+  .result-section.visible { display: block; }
+  .result-section .section-label:first-child { margin-top: 6px; }
+  .best-count { font-size: 76px; }
+  .card-body { padding: 18px 22px 22px; }
+  .vtab { font-size: 13px; padding: 9px 4px; }
+}
+
+@media (min-width: 1400px) {
+  .result-section.visible {
+    display: grid;
+    grid-template-columns: minmax(320px, 0.85fr) minmax(0, 1.35fr);
+    gap: 0 22px;
+    align-items: start;
+  }
+  .res-table .section-label { margin-top: 6px; }
+  .res-view { grid-column: 1 / -1; }
+}
+
+/* ═══════════════════════════════════════
+   修正與補強（BUG 修復版）
+═══════════════════════════════════════ */
+/* 底色後備：整頁截圖、捲到底或舊瀏覽器都不會出現白邊／黑邊 */
+html { background: #eef0fb; }
+html[data-theme="dark"] { background: #0b1020; }
+html, body { overflow-x: hidden; }
+
+/* 翻轉開關的小說明 */
+.toggle-row label { display: flex; flex-direction: column; line-height: 1.25; }
+.rot-sub { font-size: 10.5px; color: var(--t3); font-weight: 400; margin-top: 2px; }
+.toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 16px; }
+
+/* 輸入錯誤提示 */
+.field input.invalid { border-color: var(--warn) !important; box-shadow: 0 0 0 3px rgba(255,59,48,0.15); }
+.calc-msg { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+  font-size: 13px; line-height: 1.5; color: var(--warn);
+  background: rgba(255,59,48,0.10); border: 1px solid rgba(255,59,48,0.28); }
+.calc-msg.show { display: block; }
+
+/* 表格註記 */
+.table-note { display: none; margin-top: 10px; font-size: 11.5px; color: var(--t3); line-height: 1.5; }
+
+/* 圖面置中（前視圖較窄時不會靠左） */
+.canvas-wrap canvas { margin: 0 auto; max-width: 100%; }
+
+/* 3D 控制列在窄手機不擠 */
+@media (max-width: 380px) {
+  .d3-btn { padding: 7px 8px; font-size: 11.5px; }
+  .d3-slider span:first-child { width: 64px; }
+  .d3-slider b { width: 48px; }
+  .vtab { font-size: 11px; padding: 8px 2px; }
+  .best-stat .sv { font-size: 12px; }
+}
+
+/* ── 手機：比較表改成卡片式，不用左右滑 ── */
+@media (max-width: 599px) {
+  .table-wrap { margin: 0; padding: 0; overflow: visible; }
+  table { min-width: 0; }
+  thead { display: none; }
+  table, tbody { display: block; width: 100%; }
+  tbody tr {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px;
+    padding: 10px 12px; margin-bottom: 10px; border-radius: 14px;
+    background: var(--glass-soft); border: 1px solid var(--glass-border);
+  }
+  tbody tr:last-child { margin-bottom: 0; }
+  tbody td {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 4px 0; border: none !important; text-align: right; white-space: normal;
+    background: transparent !important;
+  }
+  tbody td::before {
+    content: attr(data-label); color: var(--t3); font-size: 11px;
+    font-family: 'Noto Sans TC','Microsoft JhengHei',sans-serif; margin-right: 8px; text-align: left;
+  }
+  tbody td:first-child { grid-column: 1 / -1; justify-content: flex-start; font-size: 14px; font-weight: 600;
+    color: var(--t1); padding-bottom: 6px; margin-bottom: 2px; border-bottom: 1px solid var(--glass-border) !important; }
+  tbody td:first-child::before { content: none; }
+  tbody tr.best-row-tr { background: rgba(0,122,255,0.10); border-color: rgba(0,122,255,0.35); }
+}
+
+/* ── 電腦：左欄寬度隨螢幕縮放，1024 寬時右側表格不再被擠 ── */
+@media (min-width: 1024px) {
+  .main { grid-template-columns: clamp(320px, 27vw, 400px) minmax(0, 1fr); }
+  .col-input .section-label { margin: 16px 0 8px; }
+  .col-input .section-label:first-child { margin-top: 6px; }
+  .col-input .card-body { padding: 14px 18px 16px; }
+  .col-input .field input { padding: 9px 12px; }
+  .col-input .form-grid { gap: 8px; }
+  .col-input .type-tabs { margin-bottom: 12px; }
+}
+/* 螢幕夠高才固定左欄；矮螢幕（如 1366×768）改為一般捲動，計算按鈕不會被切掉 */
+@media (min-width: 1024px) and (max-height: 759px) {
+  .col-input { position: static; max-height: none; overflow: visible; }
+}
+
+/* ── 列印：白底、只印結果 ── */
+@media print {
+  html, body { background: #fff !important; }
+  body::before { display: none; }
+  .main { display: block !important; max-width: none; padding: 0; }
+  .col-input, .res-view, .calc-msg { display: none !important; }
+  .result-section.visible { display: block !important; }
+  .card, .best-card { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none !important;
+    background: #fff !important; border: 1px solid #bbb !important; }
+  .best-card *, .card * { color: #000 !important; }
+  .table-wrap { overflow: visible; }
+}
+
+/* 深色模式：選中的分頁加上淡藍底與藍框，更容易辨識 */
+[data-theme="dark"] .type-tab.active,
+[data-theme="dark"] .vtab.active {
+  background: rgba(10,132,255,0.20);
+  box-shadow: inset 0 0 0 1px rgba(10,132,255,0.55), 0 4px 14px rgba(0,0,0,0.35);
+}
+.type-tab:focus-visible, .vtab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -732,6 +1017,7 @@ canvas { display: block; }
 </div>
 
 <div class="main">
+<div class="col-input">
 
   <!-- ══════════ 貨櫃規格 ══════════ -->
   <div class="section-label">貨櫃規格</div>
@@ -743,14 +1029,14 @@ canvas { display: block; }
     </div>
     <div class="card-body">
       <div class="type-tabs">
-        <div class="type-tab active" data-type="40HQ" onclick="selectType(this)">
-          40HQ<span class="sub">最常用</span>
-        </div>
         <div class="type-tab" data-type="20GP" onclick="selectType(this)">
           20GP<span class="sub">標準</span>
         </div>
         <div class="type-tab" data-type="40GP" onclick="selectType(this)">
           40GP<span class="sub">標準</span>
+        </div>
+        <div class="type-tab active" data-type="40HQ" onclick="selectType(this)">
+          40HQ<span class="sub">最常用</span>
         </div>
         <div class="type-tab" data-type="45HQ" onclick="selectType(this)">
           45HQ<span class="sub">加長</span>
@@ -807,9 +1093,9 @@ canvas { display: block; }
         </div>
         <div class="field" style="display:flex;flex-direction:column;justify-content:flex-end;">
           <div class="toggle-row" style="padding-top:0">
-            <label>允許翻轉</label>
+            <label for="allow-rot" title="開啟：可側放、倒放（6 種方向）&#10;關閉：箱子保持正面朝上，只能水平轉 90°">允許翻轉<small class="rot-sub" id="rot-sub">可側放／倒放</small></label>
             <div class="toggle on" id="rot-toggle" onclick="toggleRot(this)">
-              <input type="checkbox" id="allow-rot" checked>
+              <input type="checkbox" id="allow-rot" checked="">
               <div class="toggle-track"></div>
               <div class="toggle-knob"></div>
             </div>
@@ -819,42 +1105,49 @@ canvas { display: block; }
       <button class="calc-btn" onclick="calculate()">
         <span>⚡</span> 計算裝載方案
       </button>
+      <div class="calc-msg" id="calc-msg" role="alert" aria-live="polite"></div>
     </div>
   </div>
 
-  <!-- ══════════ RESULTS ══════════ -->
-  <div class="result-section" id="result-section">
+</div><!-- /col-input -->
 
+  <!-- ══════════ RESULTS ══════════ -->
+  <div class="result-section visible" id="result-section">
+
+    <div class="res-best">
     <div class="section-label">最佳裝載結果</div>
     <div class="best-card">
       <div class="best-label">✦ 最佳裝載方案</div>
-      <div class="best-count" id="r-count">0<span>箱</span></div>
-      <div id="r-orient"></div>
+      <div class="best-count" id="r-count">840<span>箱</span></div>
+      <div id="r-orient">擺放方式：長×高×寬  ／  箱子尺寸：60×30×40 cm</div>
       <div class="best-stats-row">
         <div class="best-stat">
           <div class="sl">擺放軸向</div>
-          <div class="sv" id="r-axis">—</div>
+          <div class="sv" id="r-axis">20×7×6</div>
         </div>
         <div class="best-stat">
           <div class="sl">總重量</div>
-          <div class="sv" id="r-weight">—</div>
+          <div class="sv" id="r-weight">12600 kg</div>
         </div>
         <div class="best-stat">
           <div class="sl">過重狀態</div>
-          <div class="sv" id="r-overw">—</div>
+          <div class="sv ok" id="r-overw">✔ 正常</div>
         </div>
       </div>
       <div class="progress-wrap">
         <div class="progress-label">
           <span>空間利用率</span>
-          <span id="r-util">0%</span>
+          <span id="r-util">80.0%</span>
         </div>
         <div class="progress-track">
-          <div class="progress-fill" id="r-prog" style="width:0%"></div>
+          <div class="progress-fill" id="r-prog" style="width: 80%;"></div>
         </div>
       </div>
     </div>
 
+    </div><!-- /res-best -->
+
+    <div class="res-table">
     <div class="section-label">方案比較</div>
     <div class="card">
       <div class="card-head open" onclick="toggleCard(this)">
@@ -874,9 +1167,13 @@ canvas { display: block; }
             <tbody id="results-body"></tbody>
           </table>
         </div>
+        <div class="table-note" id="table-note">* 空間裝滿會超過最大載重，箱數已依載重上限減少（滑鼠移到 * 可看空間可放箱數）。</div>
       </div>
     </div>
 
+    </div><!-- /res-table -->
+
+    <div class="res-view">
     <div class="section-label">裝載示意圖</div>
     <div class="card">
       <div class="card-head open" onclick="toggleCard(this)">
@@ -886,29 +1183,66 @@ canvas { display: block; }
       </div>
       <div class="card-body">
         <div class="view-tabs">
-          <div class="vtab active" data-view="top"   onclick="switchView(this)">頂視圖</div>
-          <div class="vtab"        data-view="front" onclick="switchView(this)">前視圖</div>
-          <div class="vtab"        data-view="side"  onclick="switchView(this)">側視圖</div>
-          <div class="vtab"        data-view="info"  onclick="switchView(this)">說明</div>
+          <div class="vtab active" data-view="3d" onclick="switchView(this)">3D視圖</div>
+          <div class="vtab" data-view="top" onclick="switchView(this)">頂視圖</div>
+          <div class="vtab" data-view="front" onclick="switchView(this)">前視圖</div>
+          <div class="vtab" data-view="side" onclick="switchView(this)">側視圖</div>
+          <div class="vtab" data-view="info" onclick="switchView(this)">說明</div>
         </div>
-        <div class="view-panel active" id="v-top">
+        <div class="view-panel active" id="v-3d">
+          <div class="view-title">3D 立體圖 — 拖曳旋轉，可模擬裝櫃順序</div>
+          <div class="canvas-wrap"><canvas id="d3-canvas"></canvas></div>
+          <div class="d3-bar">
+            <button class="d3-btn" onclick="set3DView('iso')">立體</button>
+            <button class="d3-btn" onclick="set3DView('door')">從櫃門看</button>
+            <button class="d3-btn" onclick="set3DView('side')">側面</button>
+            <button class="d3-btn" onclick="set3DView('top')">俯視</button>
+            <button class="d3-btn" onclick="zoom3D(1.2)">＋ 放大</button>
+            <button class="d3-btn" onclick="zoom3D(1/1.2)">－ 縮小</button>
+          </div>
+          <div class="d3-slider">
+            <span>裝到第幾排</span>
+            <input type="range" id="d3-rows" min="1" max="1" value="1" oninput="draw3D()">
+            <b id="d3-rows-v">-</b>
+          </div>
+          <div class="d3-slider">
+            <span>顯示層數</span>
+            <input type="range" id="d3-layers" min="1" max="1" value="1" oninput="draw3D()">
+            <b id="d3-layers-v">-</b>
+          </div>
+          <div class="d3-hint">排數從櫃底（最內側）往櫃門方向算；同一層的箱子顏色相同。</div>
+        </div>
+        <div class="view-panel" id="v-top">
           <div class="view-title">頂視圖（俯視）— 長 × 寬</div>
-          <div class="canvas-wrap"><canvas id="top-canvas"></canvas></div>
+          <div class="canvas-wrap"><canvas id="top-canvas" width="600" height="179"></canvas></div>
         </div>
         <div class="view-panel" id="v-front">
           <div class="view-title">前視圖 — 寬 × 高</div>
-          <div class="canvas-wrap"><canvas id="front-canvas"></canvas></div>
+          <div class="canvas-wrap"><canvas id="front-canvas" width="270" height="320"></canvas></div>
         </div>
         <div class="view-panel" id="v-side">
           <div class="view-title">側視圖 — 長 × 高</div>
-          <div class="canvas-wrap"><canvas id="side-canvas"></canvas></div>
+          <div class="canvas-wrap"><canvas id="side-canvas" width="600" height="195"></canvas></div>
         </div>
         <div class="view-panel" id="v-info">
-          <div id="info-detail"></div>
+          <div id="info-detail">貨櫃類型：40HQ<br>
+貨櫃內尺寸：1201 × 234 × 269 cm<br>
+最大載重：26000 kg<br>
+─────────────────<br>
+箱子尺寸：60 × 40 × 30 cm<br>
+每箱重量：15 kg<br>
+允許翻轉：是<br>
+─────────────────<br>
+最佳方案裝載：840 箱<br>
+擺放方式：長×高×寬<br>
+軸向排列：20×7×6（長×寬×高）<br>
+總重量：12600 kg<br>
+空間利用率：80.0%</div>
         </div>
       </div>
     </div>
 
+    </div><!-- /res-view -->
   </div><!-- /result-section -->
 </div><!-- /main -->
 
@@ -964,6 +1298,11 @@ function toggleCard(head) {
   const body = head.nextElementSibling;
   head.classList.toggle('open');
   body.classList.toggle('collapsed', !head.classList.contains('open'));
+  // 收合時圖框寬度為 0；重新展開後依實際寬度重畫
+  if (head.classList.contains('open') && body.querySelector('canvas') && window._lastCalcState) {
+    const st = window._lastCalcState;
+    requestAnimationFrame(() => drawAll(st.best, st.cLen, st.cWid, st.cHgt));
+  }
 }
 
 function selectType(el) {
@@ -976,6 +1315,17 @@ function selectType(el) {
   document.getElementById('c-wgt').value = p.wgt;
 }
 
+// 手動修改貨櫃尺寸後，若與預設規格不同，改標示為「自訂」
+function syncTypeTab() {
+  const v = id => +document.getElementById(id).value;
+  const cur = { len:v('c-len'), wid:v('c-wid'), hgt:v('c-hgt'), wgt:v('c-wgt') };
+  let match = null;
+  for (const [k, p] of Object.entries(PRESETS))
+    if (p.len===cur.len && p.wid===cur.wid && p.hgt===cur.hgt && p.wgt===cur.wgt) { match = k; break; }
+  document.querySelectorAll('.type-tab').forEach(t =>
+    t.classList.toggle('active', t.dataset.type === match));
+}
+
 function switchView(el) {
   document.querySelectorAll('.vtab').forEach(t => t.classList.remove('active'));
   document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
@@ -985,101 +1335,130 @@ function switchView(el) {
 
 function toggleRot(el) {
   el.classList.toggle('on');
-  document.getElementById('allow-rot').checked = el.classList.contains('on');
+  const on = el.classList.contains('on');
+  document.getElementById('allow-rot').checked = on;
+  el.setAttribute('aria-checked', on);
+  document.getElementById('rot-sub').textContent = on ? '可側放／倒放' : '正面朝上，只水平轉向';
+}
+
+function showMsg(text) {
+  const m = document.getElementById('calc-msg');
+  m.textContent = text || '';
+  m.classList.toggle('show', !!text);
 }
 
 /* ─────────────────────────────────────
    CALCULATE
 ───────────────────────────────────── */
+const fmt = n => Number(n).toLocaleString('zh-TW', { maximumFractionDigits: 1 });
+const round1 = n => Math.round(n * 10) / 10;
+
 function calculate(doScroll = true) {
-  const cLen = +document.getElementById('c-len').value;
-  const cWid = +document.getElementById('c-wid').value;
-  const cHgt = +document.getElementById('c-hgt').value;
-  const cWgt = +document.getElementById('c-wgt').value;
-  const bLen = +document.getElementById('b-len').value;
-  const bWid = +document.getElementById('b-wid').value;
-  const bHgt = +document.getElementById('b-hgt').value;
-  const bWgt = +document.getElementById('b-wgt').value;
+  const val = id => parseFloat(document.getElementById(id).value);
+  const cLen = val('c-len'), cWid = val('c-wid'), cHgt = val('c-hgt'), cWgt = val('c-wgt');
+  const bLen = val('b-len'), bWid = val('b-wid'), bHgt = val('b-hgt'), bWgt = val('b-wgt');
   const rot  = document.getElementById('allow-rot').checked;
 
-  if (!cLen||!cWid||!cHgt||!bLen||!bWid||!bHgt||!bWgt) return;
+  // ── 輸入檢查（空白、0、負數都不接受）
+  const fields = [
+    ['c-len','貨櫃長度',cLen],['c-wid','貨櫃寬度',cWid],['c-hgt','貨櫃高度',cHgt],['c-wgt','最大載重',cWgt],
+    ['b-len','箱子長',bLen],['b-wid','箱子寬',bWid],['b-hgt','箱子高',bHgt],['b-wgt','每箱重量',bWgt]
+  ];
+  document.querySelectorAll('.field input').forEach(i => i.classList.remove('invalid'));
+  const badList = fields.filter(([, , v]) => !(v > 0) || !isFinite(v));
+  if (badList.length) {
+    badList.forEach(([id]) => document.getElementById(id).classList.add('invalid'));
+    showMsg('⚠ 請輸入大於 0 的數字：' + badList.map(b => b[1]).join('、'));
+    return;
+  }
+  showMsg('');
 
-  const orients = rot ? [
+  // ── 擺放方向：允許翻轉 = 6 種；不允許 = 保持正面朝上，只能水平轉 90°（2 種）
+  const all = [
     { dims:[bLen,bWid,bHgt], name:'長×寬×高' },
-    { dims:[bLen,bHgt,bWid], name:'長×高×寬' },
     { dims:[bWid,bLen,bHgt], name:'寬×長×高' },
+    { dims:[bLen,bHgt,bWid], name:'長×高×寬' },
     { dims:[bWid,bHgt,bLen], name:'寬×高×長' },
     { dims:[bHgt,bLen,bWid], name:'高×長×寬' },
     { dims:[bHgt,bWid,bLen], name:'高×寬×長' }
-  ] : [{ dims:[bLen,bWid,bHgt], name:'長×寬×高' }];
-
-  const results = orients.map(o => {
-    const [l,w,h] = o.dims;
-    const lc = Math.floor(cLen/l);
-    const wc = Math.floor(cWid/w);
-    const hc = Math.floor(cHgt/h);
-    const total = lc*wc*hc;
-    const tw = total*bWgt;
-    const ow = tw > cWgt;
-    const adj = ow ? Math.floor(cWgt/bWgt) : total;
-    const util = (total*(l*w*h)/(cLen*cWid*cHgt)*100).toFixed(1);
-    return { name:o.name, dims:`${l}×${w}×${h}`, axis:`${lc}×${wc}×${hc}`,
-             total, tw:tw.toFixed(0), ow, adj, util, boxDims:[l,w,h], counts:[lc,wc,hc] };
+  ];
+  const seen = new Set();
+  const orients = (rot ? all : all.slice(0, 2)).filter(o => {   // 正方形邊時去除重複方向
+    const k = o.dims.join('×'); if (seen.has(k)) return false; seen.add(k); return true;
   });
 
-  results.sort((a,b) => b.adj - a.adj);
-  const best = results[0];
+  const EPS = 1e-9;   // 避免 234/23.4 這類小數誤差
+  const maxByWeight = Math.floor(cWgt / bWgt + EPS);
+  const results = orients.map(o => {
+    const [l, w, h] = o.dims;
+    const lc = Math.floor(cLen / l + EPS);
+    const wc = Math.floor(cWid / w + EPS);
+    const hc = Math.floor(cHgt / h + EPS);
+    const total = lc * wc * hc;                     // 空間可放箱數
+    const ow = total * bWgt > cWgt;                 // 裝滿是否超重
+    const adj = ow ? maxByWeight : total;           // 實際可裝箱數
+    const tw = adj * bWgt;                          // 實際總重
+    const util = (adj * l * w * h) / (cLen * cWid * cHgt) * 100;
+    return { name:o.name, dims:`${l}×${w}×${h}`, axis:`${lc}×${wc}×${hc}`,
+             total, tw, ow, adj, util, boxDims:[l,w,h], counts:[lc,wc,hc] };
+  });
 
-  // Save state for theme-redraw
+  // 箱數多者優先；同箱數時，層數少（較不壓箱）者優先
+  results.sort((a, b) => b.adj - a.adj || a.counts[2] - b.counts[2]);
+  const best = results[0];
   window._lastCalcState = { best, cLen, cWid, cHgt };
 
-  document.getElementById('r-count').innerHTML = `${best.adj}<span>箱</span>`;
-  document.getElementById('r-orient').textContent = `擺放方式：${best.name}  ／  箱子尺寸：${best.dims} cm`;
+  if (best.adj === 0) showMsg('⚠ 箱子比貨櫃內尺寸還大（或單箱超過載重），一箱都裝不下，請確認尺寸。');
+
+  document.getElementById('r-count').innerHTML = `${fmt(best.adj)}<span>箱</span>`;
+  document.getElementById('r-orient').textContent =
+    `擺放方式：${best.name}  ／  箱子尺寸：${best.dims} cm` + (best.ow ? `  ／  空間可放 ${fmt(best.total)} 箱` : '');
   document.getElementById('r-axis').textContent = best.axis;
-  document.getElementById('r-weight').textContent = `${best.tw} kg`;
-  const ow = best.ow;
+  document.getElementById('r-weight').textContent = `${fmt(best.tw)} kg`;
   const owEl = document.getElementById('r-overw');
-  owEl.textContent = ow ? '⚠ 超重' : '✔ 正常';
-  owEl.className = 'sv ' + (ow ? 'warn' : 'ok');
-  document.getElementById('r-util').textContent = best.util + '%';
-  document.getElementById('r-prog').style.width = Math.min(parseFloat(best.util), 100) + '%';
+  owEl.textContent = best.ow ? '⚠ 受載重限制' : '✔ 正常';
+  owEl.className = 'sv ' + (best.ow ? 'warn' : 'ok');
+  document.getElementById('r-util').textContent = best.util.toFixed(1) + '%';
+  document.getElementById('r-prog').style.width = Math.min(best.util, 100) + '%';
 
   const tb = document.getElementById('results-body');
   tb.innerHTML = '';
   results.forEach((r, i) => {
     const tr = document.createElement('tr');
-    if (i===0) tr.className = 'best-row-tr';
+    if (i === 0) tr.className = 'best-row-tr';
     tr.innerHTML = `
-      <td>${r.name}${i===0?'<span class="best-badge">最佳</span>':''}</td>
-      <td>${r.dims}</td><td>${r.axis}</td>
-      <td>${r.adj}${r.ow?'<span class="warn-text">*</span>':''}</td>
-      <td class="${r.ow?'warn-text':''}">${r.tw}</td>
-      <td>${r.util}%</td>
-      <td class="${r.ow?'warn-text':'ok-text'}">${r.ow?'超重':'正常'}</td>
-    `;
+      <td data-label="方向">${r.name}${i===0?'<span class="best-badge">最佳</span>':''}</td>
+      <td data-label="尺寸">${r.dims}</td>
+      <td data-label="長×寬×高">${r.axis}</td>
+      <td data-label="總箱">${fmt(r.adj)}${r.ow?`<span class="warn-text" title="空間可放 ${r.total} 箱">*</span>`:''}</td>
+      <td data-label="重量(kg)">${fmt(r.tw)}</td>
+      <td data-label="利用率">${r.util.toFixed(1)}%</td>
+      <td data-label="狀態" class="${r.ow?'warn-text':'ok-text'}">${r.ow?'受載重限制':'正常'}</td>`;
     tb.appendChild(tr);
   });
+  document.getElementById('table-note').style.display = results.some(r => r.ow) ? 'block' : 'none';
 
+  const typeName = document.querySelector('.type-tab.active')?.dataset.type || '自訂';
   document.getElementById('info-detail').innerHTML = `
-貨櫃類型：${document.querySelectorAll('.type-tab.active')[0]?.dataset.type||'自訂'}<br>
+貨櫃類型：${typeName}<br>
 貨櫃內尺寸：${cLen} × ${cWid} × ${cHgt} cm<br>
-最大載重：${cWgt} kg<br>
+最大載重：${fmt(cWgt)} kg<br>
 ─────────────────<br>
 箱子尺寸：${bLen} × ${bWid} × ${bHgt} cm<br>
 每箱重量：${bWgt} kg<br>
-允許翻轉：${rot?'是':'否'}<br>
+允許翻轉：${rot?'是（可側放／倒放）':'否（正面朝上，只水平轉向）'}<br>
 ─────────────────<br>
-最佳方案裝載：${best.adj} 箱<br>
+最佳方案裝載：${fmt(best.adj)} 箱${best.ow?`（空間可放 ${fmt(best.total)} 箱，受載重限制）`:''}<br>
 擺放方式：${best.name}<br>
 軸向排列：${best.axis}（長×寬×高）<br>
-總重量：${best.tw} kg${best.ow?' ⚠ 超重':''}<br>
-空間利用率：${best.util}%`.trim();
+總重量：${fmt(best.tw)} kg<br>
+空間利用率：${best.util.toFixed(1)}%`.trim();
 
   drawAll(best, cLen, cWid, cHgt);
 
   const rs = document.getElementById('result-section');
   rs.classList.add('visible');
-  if (doScroll) {
+  if (doScroll && !isDesktop() && best.adj > 0) {
     requestAnimationFrame(() => setTimeout(() => rs.scrollIntoView({ behavior:'smooth', block:'start' }), 80));
   }
 }
@@ -1115,122 +1494,377 @@ function drawAll(result, cLen, cWid, cHgt) {
 
   function setupCanvas(id, cW, cH) {
     const canvas = document.getElementById(id);
-    const maxW = Math.min(window.innerWidth - 48, 600);
-    const maxH = 320;
-    const scale = Math.min((maxW - PAD - PADR) / cW, (maxH - PADT - PAD) / cH);
-    canvas.width  = Math.ceil(cW * scale) + PAD + PADR;
-    canvas.height = Math.ceil(cH * scale) + PADT + PAD;
+    const maxW = viewWidth();
+    const maxH = isDesktop() ? 420 : 320;
+    const scale = Math.max(0.01, Math.min((maxW - PAD - PADR) / cW, (maxH - PADT - PAD) / cH));
+    const W = Math.ceil(cW * scale) + PAD + PADR;
+    const H = Math.ceil(cH * scale) + PADT + PAD;
+    const dpr = window.devicePixelRatio || 1;          // 高解析度螢幕清晰
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
     const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    // fill canvas background
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = TC.bg;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    return { ctx, scale, ox:PAD, oy:PADT, cW, cH };
+    ctx.fillRect(0, 0, W, H);
+    return { ctx, scale, ox:PAD, oy:PADT, cW, cH, W };
   }
 
-  function drawBoxGrid(ctx, ox, oy, scale, cols, rows, bW, bH) {
-    for (let c=0; c<cols; c++) {
-      for (let r=0; r<rows; r++) {
-        const idx = (c*3+r*7) % FILLS.length;
-        const x=ox+c*bW*scale, y=oy+r*bH*scale, w=bW*scale, h=bH*scale;
+  // fromBottom = true：箱子從地板往上堆（前視、側視）
+  function drawBoxGrid(ctx, ox, oy, scale, cols, rows, bW, bH, cH, fromBottom) {
+    const w = bW * scale, h = bH * scale;
+    for (let c = 0; c < cols; c++) {
+      for (let r = 0; r < rows; r++) {
+        const idx = (c*3 + r*7) % FILLS.length;
+        const x = ox + c * w;
+        const y = fromBottom ? oy + (cH - (r + 1) * bH) * scale : oy + r * h;
         ctx.fillStyle = FILLS[idx];
-        ctx.fillRect(x,y,w,h);
-        const g = ctx.createLinearGradient(x,y,x+w,y+h);
-        g.addColorStop(0,'rgba(255,255,255,0.18)');
-        g.addColorStop(1,'rgba(0,0,0,0.10)');
-        ctx.fillStyle=g; ctx.fillRect(x,y,w,h);
-        ctx.strokeStyle=STROKES[idx]; ctx.lineWidth=1;
-        ctx.strokeRect(x+.5,y+.5,w-1,h-1);
-        if (w>18&&h>14) {
-          ctx.fillStyle='rgba(0,0,0,0.55)';
-          ctx.font=`bold ${Math.min(11,Math.floor(Math.min(w,h)*0.38))}px monospace`;
-          ctx.textAlign='center'; ctx.textBaseline='middle';
-          ctx.fillText(c*rows+r+1, x+w/2, y+h/2);
+        ctx.fillRect(x, y, w, h);
+        const g = ctx.createLinearGradient(x, y, x + w, y + h);
+        g.addColorStop(0, 'rgba(255,255,255,0.18)');
+        g.addColorStop(1, 'rgba(0,0,0,0.10)');
+        ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+        if (w > 3 && h > 3) {
+          ctx.strokeStyle = STROKES[idx]; ctx.lineWidth = 1;
+          ctx.strokeRect(x + .5, y + .5, w - 1, h - 1);
+        }
+        if (w > 18 && h > 14) {
+          ctx.fillStyle = 'rgba(0,0,0,0.55)';
+          ctx.font = `bold ${Math.min(11, Math.floor(Math.min(w, h) * 0.38))}px monospace`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(c * rows + r + 1, x + w / 2, y + h / 2);
         }
       }
     }
   }
 
   function drawContainerFrame(ctx, ox, oy, cW, cH, scale) {
-    ctx.shadowColor='rgba(0,122,255,0.32)'; ctx.shadowBlur=10;
-    ctx.strokeStyle='#007AFF'; ctx.lineWidth=2.5;
-    ctx.strokeRect(ox,oy,cW*scale,cH*scale);
-    ctx.shadowBlur=0;
-    const m=8;
-    ctx.strokeStyle=TC.corner; ctx.lineWidth=1.5;
+    ctx.shadowColor = 'rgba(0,122,255,0.32)'; ctx.shadowBlur = 10;
+    ctx.strokeStyle = '#007AFF'; ctx.lineWidth = 2.5;
+    ctx.strokeRect(ox, oy, cW * scale, cH * scale);
+    ctx.shadowBlur = 0;
+    const m = 8;
+    ctx.strokeStyle = TC.corner; ctx.lineWidth = 1.5;
     [[ox,oy],[ox+cW*scale,oy],[ox,oy+cH*scale],[ox+cW*scale,oy+cH*scale]].forEach(([cx,cy],i)=>{
-      const dx=i%2===0?1:-1, dy=i<2?1:-1;
-      ctx.beginPath(); ctx.moveTo(cx,cy+dy*m); ctx.lineTo(cx,cy); ctx.lineTo(cx+dx*m,cy); ctx.stroke();
+      const dx = i%2===0 ? 1 : -1, dy = i<2 ? 1 : -1;
+      ctx.beginPath(); ctx.moveTo(cx, cy+dy*m); ctx.lineTo(cx, cy); ctx.lineTo(cx+dx*m, cy); ctx.stroke();
     });
   }
 
-  function drawAxisLabels(ctx, ox, oy, cW, cH, scale, xLabel, yLabel, xUnit, yUnit) {
-    ctx.fillStyle=TC.axis; ctx.font='10px monospace'; ctx.textAlign='center';
-    ctx.fillText(`← ${xLabel}: ${xUnit} cm →`, ox+cW*scale/2, oy+cH*scale+20);
+  function drawAxisLabels(ctx, ox, oy, cW, cH, scale, xLabel, yLabel) {
+    ctx.fillStyle = TC.axis; ctx.font = '10px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(`← ${xLabel}: ${cW} cm →`, ox + cW*scale/2, oy + cH*scale + 20);
     ctx.save();
-    ctx.translate(14, oy+cH*scale/2); ctx.rotate(-Math.PI/2);
-    ctx.fillText(`← ${yLabel}: ${yUnit} cm →`, 0, 0);
+    ctx.translate(16, oy + cH*scale/2); ctx.rotate(-Math.PI/2);
+    ctx.fillText(`← ${yLabel}: ${cH} cm →`, 0, 0);
     ctx.restore();
   }
 
   function drawTitle(ctx, canvasW, text) {
-    ctx.fillStyle=TC.title;
-    ctx.font='bold 12px "Noto Sans TC",sans-serif';
-    ctx.textAlign='center'; ctx.textBaseline='top';
-    ctx.fillText(text, canvasW/2, 8);
+    ctx.fillStyle = TC.title;
+    ctx.font = 'bold 12px "Noto Sans TC","Microsoft JhengHei",sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText(text, canvasW/2, 8, canvasW - 12);       // 窄畫面自動壓縮，不會超出
   }
 
-  function drawResidual(ctx, ox, oy, scale, cW, cH, usedW, usedH) {
-    const rx=ox+usedW*scale, ry=oy+usedH*scale;
-    const remW=(cW-usedW)*scale, remH=(cH-usedH)*scale;
-    if (remW>2) {
-      ctx.fillStyle='rgba(255,59,48,0.10)'; ctx.fillRect(rx,oy,remW,cH*scale);
-      ctx.strokeStyle='rgba(255,59,48,0.40)'; ctx.lineWidth=1;
-      ctx.setLineDash([4,3]); ctx.strokeRect(rx,oy,remW,cH*scale); ctx.setLineDash([]);
-      if (remW>22) {
-        ctx.fillStyle='#FF3B30'; ctx.font='9px monospace';
-        ctx.textAlign='center'; ctx.textBaseline='middle';
-        ctx.fillText(`+${cW-usedW}`, rx+remW/2, oy+cH*scale/2);
-      }
+  // 剩餘空間（紅色虛線）；fromBottom 時高度方向的空隙在上方
+  function drawResidual(ctx, ox, oy, scale, cW, cH, usedW, usedH, fromBottom) {
+    const remWcm = round1(cW - usedW), remHcm = round1(cH - usedH);
+    const remW = remWcm * scale, remH = remHcm * scale;
+    const label = (t, x, y) => {
+      ctx.fillStyle = '#FF3B30'; ctx.font = '9px monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(t, x, y);
+    };
+    if (remW > 2) {
+      const rx = ox + usedW * scale;
+      ctx.fillStyle = 'rgba(255,59,48,0.10)'; ctx.fillRect(rx, oy, remW, cH*scale);
+      ctx.strokeStyle = 'rgba(255,59,48,0.40)'; ctx.lineWidth = 1;
+      ctx.setLineDash([4,3]); ctx.strokeRect(rx, oy, remW, cH*scale); ctx.setLineDash([]);
+      if (remW > 22) label(`+${remWcm}`, rx + remW/2, oy + cH*scale/2);
     }
-    if (remH>2) {
-      ctx.fillStyle='rgba(255,59,48,0.08)'; ctx.fillRect(ox,ry,usedW*scale,remH);
-      ctx.strokeStyle='rgba(255,59,48,0.35)'; ctx.lineWidth=1;
-      ctx.setLineDash([4,3]); ctx.strokeRect(ox,ry,usedW*scale,remH); ctx.setLineDash([]);
-      if (remH>16) {
-        ctx.fillStyle='#FF3B30'; ctx.font='9px monospace';
-        ctx.textAlign='center'; ctx.textBaseline='middle';
-        ctx.fillText(`+${cH-usedH}`, ox+usedW*scale/2, ry+remH/2);
-      }
+    if (remH > 2) {
+      const ry = fromBottom ? oy : oy + usedH * scale;
+      ctx.fillStyle = 'rgba(255,59,48,0.08)'; ctx.fillRect(ox, ry, usedW*scale, remH);
+      ctx.strokeStyle = 'rgba(255,59,48,0.35)'; ctx.lineWidth = 1;
+      ctx.setLineDash([4,3]); ctx.strokeRect(ox, ry, usedW*scale, remH); ctx.setLineDash([]);
+      if (remH > 16) label(`+${remHcm}`, ox + usedW*scale/2, ry + remH/2);
     }
   }
 
-  // TOP VIEW
-  { const {ctx,scale,ox,oy,cW,cH} = setupCanvas('top-canvas',cLen,cWid);
-    drawTitle(ctx,ctx.canvas.width,`頂視圖（俯視）  ${lc} × ${wc} = ${lc*wc} 箱/層`);
-    drawBoxGrid(ctx,ox,oy,scale,lc,wc,bLen,bWid);
-    drawResidual(ctx,ox,oy,scale,cLen,cWid,lc*bLen,wc*bWid);
+  const owNote = result.ow ? `（受載重限制，實裝 ${result.adj} 箱）` : '';
+
+  // TOP VIEW 頂視圖（長 × 寬）
+  { const {ctx,scale,ox,oy,W} = setupCanvas('top-canvas',cLen,cWid);
+    drawTitle(ctx, W, `頂視圖（俯視）  ${lc} × ${wc} = ${lc*wc} 箱/層${owNote}`);
+    drawBoxGrid(ctx,ox,oy,scale,lc,wc,bLen,bWid,cWid,false);
+    drawResidual(ctx,ox,oy,scale,cLen,cWid,lc*bLen,wc*bWid,false);
     drawContainerFrame(ctx,ox,oy,cLen,cWid,scale);
-    drawAxisLabels(ctx,ox,oy,cLen,cWid,scale,'長','寬',cLen,cWid); }
+    drawAxisLabels(ctx,ox,oy,cLen,cWid,scale,'長','寬'); }
 
-  // FRONT VIEW
-  { const {ctx,scale,ox,oy,cW,cH} = setupCanvas('front-canvas',cWid,cHgt);
-    drawTitle(ctx,ctx.canvas.width,`前視圖  ${wc} × ${hc} 層 = ${wc*hc} 格`);
-    drawBoxGrid(ctx,ox,oy,scale,wc,hc,bWid,bHgt);
-    drawResidual(ctx,ox,oy,scale,cWid,cHgt,wc*bWid,hc*bHgt);
+  // FRONT VIEW 前視圖（寬 × 高，從櫃門看進去）
+  { const {ctx,scale,ox,oy,W} = setupCanvas('front-canvas',cWid,cHgt);
+    drawTitle(ctx, W, `前視圖  ${wc} × ${hc} 層 = ${wc*hc} 箱/排`);
+    drawBoxGrid(ctx,ox,oy,scale,wc,hc,bWid,bHgt,cHgt,true);
+    drawResidual(ctx,ox,oy,scale,cWid,cHgt,wc*bWid,hc*bHgt,true);
     drawContainerFrame(ctx,ox,oy,cWid,cHgt,scale);
-    drawAxisLabels(ctx,ox,oy,cWid,cHgt,scale,'寬','高',cWid,cHgt); }
+    drawAxisLabels(ctx,ox,oy,cWid,cHgt,scale,'寬','高'); }
 
-  // SIDE VIEW
-  { const {ctx,scale,ox,oy,cW,cH} = setupCanvas('side-canvas',cLen,cHgt);
-    drawTitle(ctx,ctx.canvas.width,`側視圖  ${lc} × ${hc} 層`);
-    drawBoxGrid(ctx,ox,oy,scale,lc,hc,bLen,bHgt);
-    drawResidual(ctx,ox,oy,scale,cLen,cHgt,lc*bLen,hc*bHgt);
+  // SIDE VIEW 側視圖（長 × 高）
+  { const {ctx,scale,ox,oy,W} = setupCanvas('side-canvas',cLen,cHgt);
+    drawTitle(ctx, W, `側視圖  ${lc} 排 × ${hc} 層${owNote}`);
+    drawBoxGrid(ctx,ox,oy,scale,lc,hc,bLen,bHgt,cHgt,true);
+    drawResidual(ctx,ox,oy,scale,cLen,cHgt,lc*bLen,hc*bHgt,true);
     drawContainerFrame(ctx,ox,oy,cLen,cHgt,scale);
-    drawAxisLabels(ctx,ox,oy,cLen,cHgt,scale,'長','高',cLen,cHgt); }
+    drawAxisLabels(ctx,ox,oy,cLen,cHgt,scale,'長','高'); }
+
+  // 3D VIEW
+  draw3D();
 }
 
-window.addEventListener('DOMContentLoaded', () => { calculate(false); });
+/* ─────────────────────────────────────
+   3D VIEW  (純 canvas，不需外部套件)
+   座標：x = 貨櫃長度（0 = 櫃底最內側，cLen = 櫃門）
+         y = 貨櫃寬度，z = 高度（往上）
+───────────────────────────────────── */
+const V3 = { yaw: -0.75, pitch: 0.42, zoom: 1, key: '' };
+const LAYER_COLORS = ['#4fc3f7','#81c784','#ffb74d','#f48fb1','#ce93d8',
+                      '#80cbc4','#fff176','#ffcc80','#a5d6a7','#90caf9'];
+
+function shade(hex, f) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = Math.min(255, Math.round(((n >> 16) & 255) * f));
+  const g = Math.min(255, Math.round(((n >> 8) & 255) * f));
+  const b = Math.min(255, Math.round((n & 255) * f));
+  return `rgb(${r},${g},${b})`;
+}
+
+function set3DView(v) {
+  const views = { iso:[-0.75,0.42], door:[-Math.PI/2,0.18], side:[0,0.12], top:[-Math.PI/2,1.5] };
+  [V3.yaw, V3.pitch] = views[v];
+  V3.zoom = 1;
+  draw3D();
+}
+function zoom3D(f) { V3.zoom = Math.max(0.4, Math.min(5, V3.zoom * f)); draw3D(); }
+
+function draw3D() {
+  const st = window._lastCalcState;
+  const canvas = document.getElementById('d3-canvas');
+  if (!st || !canvas) return;
+  const { best, cLen, cWid, cHgt } = st;
+  const [bl, bw, bh] = best.boxDims;
+  const [lc, wc, hc] = best.counts;
+  const TC = getThemeColors();
+
+  // 新的計算結果 → 滑桿重設為全部顯示
+  const rowsEl = document.getElementById('d3-rows');
+  const layEl  = document.getElementById('d3-layers');
+  const key = [cLen,cWid,cHgt,bl,bw,bh,best.adj].join(',');
+  if (V3.key !== key) {
+    V3.key = key;
+    rowsEl.max = Math.max(1, lc); rowsEl.value = Math.max(1, lc);
+    layEl.max  = Math.max(1, hc); layEl.value  = Math.max(1, hc);
+  }
+  const rowsShown = +rowsEl.value, layersShown = +layEl.value;
+
+  // 超重時只畫得到 adj 箱（依裝櫃順序：由內往外一排一排、每排由下往上）
+  const limit = best.adj;
+  const perRow = wc * hc;
+  const has = (i, j, k) =>
+    i >= 0 && j >= 0 && k >= 0 && i < lc && j < wc && k < hc &&
+    i < rowsShown && k < layersShown &&
+    (i * perRow + k * wc + j) < limit;
+
+  let shownCount = 0;
+  for (let i = 0; i < Math.min(lc, rowsShown); i++)
+    for (let k = 0; k < Math.min(hc, layersShown); k++)
+      for (let j = 0; j < wc; j++) if (has(i, j, k)) shownCount++;
+  document.getElementById('d3-rows-v').textContent = `${rowsShown}/${lc}`;
+  document.getElementById('d3-layers-v').textContent = `${layersShown}/${hc}`;
+
+  // canvas 尺寸（高解析度螢幕也清晰）
+  const W = viewWidth(), H = isDesktop() ? 480 : (window.innerWidth < 480 ? 300 : 360);
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = TC.bg; ctx.fillRect(0, 0, W, H);
+
+  // 投影（正投影）
+  const cy = Math.cos(V3.yaw), sy = Math.sin(V3.yaw);
+  const cp = Math.cos(V3.pitch), sp = Math.sin(V3.pitch);
+  const diag = Math.hypot(cLen, cWid, cHgt);
+  const scale = Math.min((W - 30) / diag, (H - 60) / (diag * 0.62)) * V3.zoom;
+  const mx = cLen / 2, my = cWid / 2, mz = cHgt / 2;
+  const sx0 = W / 2, sy0 = H / 2 + 10;
+  function P(x, y, z) {
+    x -= mx; y -= my; z -= mz;
+    const a = x * cy - y * sy;
+    const b = x * sy + y * cy;
+    const up = z * cp + b * sp;
+    const d  = b * cp - z * sp;          // 越大越遠
+    return [sx0 + a * scale, sy0 - up * scale, d];
+  }
+  const nDepth = (nx, ny, nz) => (nx * sy + ny * cy) * cp - nz * sp;
+
+  // 六個面：方向、亮度、四個角（相對於箱子原點，單位為箱子尺寸比例）
+  const FACES = [
+    { n:[ 0, 0, 1], f:1.00, nb:[0,0,1],  c:[[0,0,1],[1,0,1],[1,1,1],[0,1,1]] },
+    { n:[ 0, 0,-1], f:0.55, nb:[0,0,-1], c:[[0,0,0],[0,1,0],[1,1,0],[1,0,0]] },
+    { n:[ 1, 0, 0], f:0.86, nb:[1,0,0],  c:[[1,0,0],[1,1,0],[1,1,1],[1,0,1]] },
+    { n:[-1, 0, 0], f:0.86, nb:[-1,0,0], c:[[0,0,0],[0,0,1],[0,1,1],[0,1,0]] },
+    { n:[ 0, 1, 0], f:0.70, nb:[0,1,0],  c:[[0,1,0],[0,1,1],[1,1,1],[1,1,0]] },
+    { n:[ 0,-1, 0], f:0.70, nb:[0,-1,0], c:[[0,0,0],[1,0,0],[1,0,1],[0,0,1]] },
+  ].filter(F => nDepth(...F.n) < 0);   // 只留面向觀看者的面
+
+  // 貨櫃：先畫後方的面（半透明底板＋後牆）
+  const corners = [];
+  for (const x of [0, cLen]) for (const y of [0, cWid]) for (const z of [0, cHgt]) corners.push([x, y, z]);
+  const box6 = [
+    { n:[0,0,-1], pts:[[0,0,0],[cLen,0,0],[cLen,cWid,0],[0,cWid,0]] },
+    { n:[0,0, 1], pts:[[0,0,cHgt],[cLen,0,cHgt],[cLen,cWid,cHgt],[0,cWid,cHgt]] },
+    { n:[-1,0,0], pts:[[0,0,0],[0,cWid,0],[0,cWid,cHgt],[0,0,cHgt]] },
+    { n:[1,0,0],  pts:[[cLen,0,0],[cLen,cWid,0],[cLen,cWid,cHgt],[cLen,0,cHgt]] },
+    { n:[0,-1,0], pts:[[0,0,0],[cLen,0,0],[cLen,0,cHgt],[0,0,cHgt]] },
+    { n:[0,1,0],  pts:[[0,cWid,0],[cLen,cWid,0],[cLen,cWid,cHgt],[0,cWid,cHgt]] },
+  ];
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  box6.forEach(F => {
+    if (nDepth(...F.n) > 0) {            // 背向觀看者 = 後方的牆，先畫
+      ctx.beginPath();
+      F.pts.forEach((p, i) => { const q = P(...p); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); });
+      ctx.closePath();
+      ctx.fillStyle = isDark ? 'rgba(10,132,255,0.10)' : 'rgba(0,122,255,0.06)';
+      ctx.fill();
+    }
+  });
+
+  // 收集看得到的箱子（內部被包住的不畫，大幅提升速度）
+  const items = [];
+  for (let i = 0; i < Math.min(lc, rowsShown); i++)
+    for (let j = 0; j < wc; j++)
+      for (let k = 0; k < Math.min(hc, layersShown); k++) {
+        if (!has(i, j, k)) continue;
+        const faces = FACES.filter(F => !has(i + F.nb[0], j + F.nb[1], k + F.nb[2]));
+        if (!faces.length) continue;
+        const x0 = i * bl, y0 = j * bw, z0 = k * bh;
+        const d = P(x0 + bl / 2, y0 + bw / 2, z0 + bh / 2)[2];
+        items.push({ x0, y0, z0, k, faces, d });
+      }
+  items.sort((a, b) => b.d - a.d);       // 由遠到近畫（畫家演算法）
+
+  const pxSize = Math.min(bl, bw, bh) * scale;
+  const strokeOn = pxSize > 3.5;
+  ctx.lineJoin = 'round';
+  for (const it of items) {
+    const base = LAYER_COLORS[it.k % LAYER_COLORS.length];
+    for (const F of it.faces) {
+      ctx.beginPath();
+      F.c.forEach((c, n) => {
+        const q = P(it.x0 + c[0] * bl, it.y0 + c[1] * bw, it.z0 + c[2] * bh);
+        n ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]);
+      });
+      ctx.closePath();
+      ctx.fillStyle = shade(base, F.f);
+      ctx.fill();
+      if (strokeOn) { ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 0.7; ctx.stroke(); }
+    }
+  }
+
+  // 貨櫃外框（12 條邊）
+  const E = [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
+  ctx.strokeStyle = '#007AFF'; ctx.lineWidth = 1.6;
+  E.forEach(([a, b]) => {
+    const p = P(...corners[a]), q = P(...corners[b]);
+    ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
+  });
+
+  // 櫃門位置標示
+  const door = P(cLen, cWid / 2, cHgt);
+  if (nDepth(1, 0, 0) > -0.8) {          // 正對櫃門看時不標，以免蓋住箱子
+  ctx.fillStyle = '#FF9F0A'; ctx.font = 'bold 12px "Noto Sans TC",sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+  ctx.fillText('▼ 櫃門', door[0], door[1] - 4);
+  }
+
+  // 標題與數量
+  ctx.fillStyle = TC.title; ctx.font = 'bold 12px "Noto Sans TC",sans-serif';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  if (best.adj === 0) {
+    ctx.fillStyle = '#FF3B30'; ctx.font = 'bold 14px "Noto Sans TC","Microsoft JhengHei",sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('箱子裝不進貨櫃，請確認尺寸', W / 2, H / 2 - 70, W - 20);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  }
+  ctx.fillStyle = TC.title; ctx.font = 'bold 12px "Noto Sans TC","Microsoft JhengHei",sans-serif';
+  ctx.fillText(`3D 立體圖  ${lc}×${wc}×${hc}（長×寬×高）`, 10, 8, W - 20);
+  ctx.fillStyle = TC.axis; ctx.font = '11px "Noto Sans TC",sans-serif';
+  ctx.fillText(`目前顯示 ${shownCount} / ${best.adj} 箱`, 10, 26);
+  if (best.ow) {
+    ctx.fillStyle = '#FF3B30';
+    ctx.fillText(`⚠ 受載重限制：只畫出 ${best.adj} 箱（空間可放 ${best.total} 箱）`, 10, 42, W - 20);
+  }
+}
+
+// 拖曳旋轉（滑鼠、觸控都可以）
+(function init3DDrag() {
+  const cv = document.getElementById('d3-canvas');
+  let drag = null;
+  cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => {
+    if (!drag) return;
+    V3.yaw   -= (e.clientX - drag[0]) * 0.01;
+    V3.pitch  = Math.max(-0.2, Math.min(1.55, V3.pitch + (e.clientY - drag[1]) * 0.01));
+    drag = [e.clientX, e.clientY];
+    draw3D();
+  });
+  const end = () => { drag = null; };
+  cv.addEventListener('pointerup', end);
+  cv.addEventListener('pointercancel', end);
+  cv.addEventListener('wheel', e => { e.preventDefault(); zoom3D(e.deltaY < 0 ? 1.1 : 1/1.1); }, { passive:false });
+
+})();
+
+/* ─────────────────────────────────────
+   RESPONSIVE HELPERS 響應式輔助
+───────────────────────────────────── */
+function isDesktop() {
+  return window.matchMedia('(min-width: 1024px)').matches;
+}
+// 示意圖可用寬度：依「視圖預覽」卡片實際寬度計算（手機、電腦都適用）
+function viewWidth() {
+  const tabs = document.querySelector('#result-section .view-tabs');
+  const w = tabs ? tabs.clientWidth - 22 : 0;     // 扣掉圖框內距(10×2)與邊框(1×2)
+  const fallback = Math.min(window.innerWidth - 90, 600);
+  return Math.max(180, Math.floor(Math.min(w > 0 ? w : fallback, 1100)));
+}
+// 視窗大小改變（或手機轉向）時重畫所有示意圖
+let _resizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(_resizeTimer);
+  _resizeTimer = setTimeout(() => {
+    const st = window._lastCalcState;
+    if (st) drawAll(st.best, st.cLen, st.cWid, st.cHgt);
+  }, 120);
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+  // 在輸入框按 Enter 直接計算；修改貨櫃尺寸時同步「貨櫃類型」標籤
+  document.querySelectorAll('.field input').forEach(inp => {
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); calculate(); } });
+    inp.addEventListener('input', () => inp.classList.remove('invalid'));
+  });
+  ['c-len','c-wid','c-hgt','c-wgt'].forEach(id =>
+    document.getElementById(id).addEventListener('input', syncTypeTab));
+  // 開關可用鍵盤操作
+  const tg = document.getElementById('rot-toggle');
+  tg.setAttribute('role', 'switch'); tg.setAttribute('tabindex', '0'); tg.setAttribute('aria-checked', 'true');
+  tg.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggleRot(tg); } });
+  calculate(false);
+});
+
 </script>
+
 </body>
 </html>
