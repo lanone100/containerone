@@ -1098,6 +1098,20 @@ html, body { overflow-x: hidden; }
 @media (max-width: 380px) {
   .d3-btn { padding: 7px 12px; font-size: 12.5px; }
 }
+
+/* 紅框說明、檢查提醒 */
+.red-key { display: block; margin-top: 3px; font-size: 11.5px; color: #E0281E; font-weight: 500; }
+[data-theme="dark"] .red-key { color: #FF6961; }
+.check-card { margin-top: 0; }
+.check-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.check-list li { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.6; color: var(--t2);
+  padding: 9px 12px; border-radius: 10px; background: var(--glass-soft); border: 1px solid var(--glass-border); }
+.check-list .chk-ic { flex-shrink: 0; width: 18px; text-align: center; font-weight: 700; }
+.check-list .chk-ok   .chk-ic { color: var(--ok); }
+.check-list .chk-warn { background: rgba(255,59,48,0.08); border-color: rgba(255,59,48,0.28); }
+.check-list .chk-warn .chk-ic { color: var(--warn); }
+.check-list .chk-info .chk-ic { color: var(--accent); }
+@media print { .check-card { display: block !important; } }
 </style>
 </head>
 <body>
@@ -1246,6 +1260,17 @@ html, body { overflow-x: hidden; }
       </div>
     </div>
 
+    <div class="card check-card">
+      <div class="card-head open" onclick="toggleCard(this)">
+        <div class="card-head-icon orange">⚠️</div>
+        <span class="card-head-title">檢查提醒</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul class="check-list" id="check-list"></ul>
+      </div>
+    </div>
+
     </div><!-- /res-best -->
 
     <div class="res-table">
@@ -1309,7 +1334,7 @@ html, body { overflow-x: hidden; }
             <input type="range" id="d3-layers" min="1" max="1" value="1" oninput="draw3D()">
             <b id="d3-layers-v">-</b>
           </div>
-          <div class="d3-hint">排數從櫃底（最內側）往櫃門方向算；同一層的箱子顏色相同。</div>
+          <div class="d3-hint">排數從櫃底（最內側）往櫃門方向算；同一層的箱子顏色相同。<br><span style="color:#E0281E">紅框</span>＝最後一排箱子的位置，紅框到<span style="color:#FF9F0A">橘色櫃門框</span>之間就是櫃門端剩下的空間。<br>2D 圖的紅框只標「從那個方向看過去整條都是空的」區域；被前面箱子擋住的小空隙請用 3D 旋轉查看。</div>
         </div>
 
         <!-- 等角圖 -->
@@ -1320,19 +1345,19 @@ html, body { overflow-x: hidden; }
 
         <!-- 俯視 -->
         <div class="view-panel" id="v-top" role="tabpanel">
-          <div class="view-title">俯視圖 — 長 × 寬（從上往下看，每層排法）</div>
+          <div class="view-title">俯視圖 — 長 × 寬（從上往下看）<span class="red-key">紅框：從上往下看，完全沒放箱子的地方（mm）</span></div>
           <div class="canvas-wrap"><canvas id="top-canvas"></canvas></div>
         </div>
 
         <!-- 側視 -->
         <div class="view-panel" id="v-side" role="tabpanel">
-          <div class="view-title">側視圖 — 長 × 高（從側面看，排數與層數）</div>
+          <div class="view-title">側視圖 — 長 × 高（從側面看）<span class="red-key">紅框：從側面看，整排都空著的地方（mm）</span></div>
           <div class="canvas-wrap"><canvas id="side-canvas"></canvas></div>
         </div>
 
         <!-- 門端 -->
         <div class="view-panel" id="v-front" role="tabpanel">
-          <div class="view-title">門端視圖 — 寬 × 高（打開櫃門看進去）</div>
+          <div class="view-title">門端圖 — 寬 × 高（打開櫃門看進去）<span class="red-key">紅框：從門口一路到最內側都空著的地方（mm）</span></div>
           <div class="canvas-wrap"><canvas id="front-canvas"></canvas></div>
         </div>
 
@@ -1568,6 +1593,7 @@ function calculate(doScroll = true) {
 總重量：${fmt(best.tw)} kg<br>
 空間利用率：${best.util.toFixed(1)}%`.trim();
 
+  renderChecks(window._lastCalcState, bWgt, cWgt);
   drawAll(best, cLen, cWid, cHgt);
 
   const rs = document.getElementById('result-section');
@@ -1575,6 +1601,112 @@ function calculate(doScroll = true) {
   if (doScroll && !isDesktop() && best.adj > 0) {
     requestAnimationFrame(() => setTimeout(() => rs.scrollIntoView({ behavior:'smooth', block:'start' }), 80));
   }
+}
+
+/* ─────────────────────────────────────
+   剩餘空間幾何（2D 紅框、3D 紅框、檢查提醒共用）
+   裝櫃順序：由最內側往櫃門一排一排，每排由下往上、由左到右
+   箱子編號 index = i*每排箱數 + k*寬向箱數 + j
+───────────────────────────────────── */
+// 格線座標：0, s, 2s, … n·s，若還有剩下的長度再加上總長
+function gridBounds(n, size, total) {
+  const a = [];
+  for (let i = 0; i <= n; i++) a.push(round1e(i * size));
+  if (total - n * size > 1e-6) a.push(total);
+  return a;
+}
+const round1e = v => Math.round(v * 1e6) / 1e6;
+
+// 把「沒被箱子佔用」的格子合併成矩形（先沿 y 方向找連續空格，再把 x 方向相同範圍合併）
+// xs、ys：格線座標；occ(ix, iy)：該格是否有箱子
+function emptyRects(xs, ys, occ) {
+  const out = [];
+  let open = new Map();
+  for (let ix = 0; ix < xs.length - 1; ix++) {
+    const runs = [];
+    let s = -1;
+    for (let iy = 0; iy < ys.length - 1; iy++) {
+      const empty = !occ(ix, iy);
+      if (empty && s < 0) s = iy;
+      if (!empty && s >= 0) { runs.push([s, iy]); s = -1; }
+    }
+    if (s >= 0) runs.push([s, ys.length - 1]);
+    const next = new Map();
+    for (const [a, b] of runs) {
+      const key = a + '-' + b;
+      if (open.has(key)) {
+        const r = open.get(key); r.x1 = xs[ix + 1]; next.set(key, r);
+      } else {
+        const r = { x0: xs[ix], x1: xs[ix + 1], y0: ys[a], y1: ys[b] };
+        out.push(r); next.set(key, r);
+      }
+    }
+    open = next;
+  }
+  return out;
+}
+
+// 依計算結果產生三個方向的投影佔用、紅框矩形與淨空數據
+function loadGeometry(st) {
+  const { best, cLen, cWid, cHgt } = st;
+  const [bl, bw, bh] = best.boxDims;
+  const [lc, wc, hc] = best.counts;
+  const adj = best.adj, perRow = wc * hc;
+
+  // 各方向「看過去整條有沒有箱子」：取該條上編號最小的箱子判斷
+  const occTop   = (i, j) => i < lc && j < wc && i * perRow + j < adj;          // 長 × 寬
+  const occSide  = (i, k) => i < lc && k < hc && i * perRow + k * wc < adj;     // 長 × 高
+  const occFront = (j, k) => j < wc && k < hc && k * wc + j < adj;              // 寬 × 高
+
+  const xsL = gridBounds(lc, bl, cLen), ysW = gridBounds(wc, bw, cWid), zsH = gridBounds(hc, bh, cHgt);
+
+  const rowsUsed   = adj > 0 ? Math.ceil(adj / perRow) : 0;
+  const layersUsed = adj <= 0 ? 0 : (adj >= perRow ? hc : Math.ceil(adj / wc));
+  const colsUsed   = adj <= 0 ? 0 : Math.min(wc, adj);
+
+  const vol = cLen * cWid * cHgt;
+  const freeVol = vol - adj * bl * bw * bh;
+
+  return {
+    bl, bw, bh, lc, wc, hc, adj, cLen, cWid, cHgt,
+    occTop, occSide, occFront,
+    top:   { xs: xsL, ys: ysW, occ: occTop,   rects: emptyRects(xsL, ysW, occTop) },
+    side:  { xs: xsL, ys: zsH, occ: occSide,  rects: emptyRects(xsL, zsH, occSide) },
+    front: { xs: ysW, ys: zsH, occ: occFront, rects: emptyRects(ysW, zsH, occFront) },
+    rowsUsed, layersUsed, colsUsed,
+    lastRowX:   rowsUsed * bl,                   // 最後一排箱子的櫃門側位置 (cm)
+    doorClear:  cLen - rowsUsed * bl,            // 櫃門端淨空長度 (cm)
+    topClear:   cHgt - layersUsed * bh,          // 頂部最小淨空 (cm)
+    sideClear:  cWid - colsUsed * bw,            // 側邊最小淨空 (cm)
+    freeVol_m3: freeVol / 1e6,
+    freePct:    freeVol / vol * 100
+  };
+}
+const mm = cm => Math.round(cm * 10);
+const fmtmm = cm => mm(cm).toLocaleString('zh-TW');
+
+/* 檢查提醒 */
+function renderChecks(st, bWgt, cWgt) {
+  const G = loadGeometry(st);
+  const { best } = st;
+  const items = [];
+  if (best.adj === 0) {
+    items.push(['warn', '箱子裝不進貨櫃（或單箱超過最大載重），請確認尺寸與重量。']);
+  } else {
+    const wPct = best.tw / cWgt * 100;
+    if (best.ow)
+      items.push(['warn', `受載重限制：空間可放 ${fmt(best.total)} 箱，但最大載重只夠裝 ${fmt(best.adj)} 箱（${fmt(best.tw)} / ${fmt(cWgt)} kg）。`]);
+    else
+      items.push([wPct > 90 ? 'warn' : 'ok', `載重使用 ${fmt(best.tw)} / ${fmt(cWgt)} kg（${wPct.toFixed(1)}%）${wPct > 90 ? '，已接近上限' : '，在安全範圍內'}。`]);
+    items.push(['info', `剩餘空間 ${G.freeVol_m3.toFixed(2)} m³（${G.freePct.toFixed(1)}%），` +
+      `櫃門端淨空長度 ${fmtmm(G.doorClear)} mm，頂部最小淨空 ${fmtmm(G.topClear)} mm，側邊最小淨空 ${fmtmm(G.sideClear)} mm。`]);
+    if (G.doorClear * 10 < 50)
+      items.push(['warn', '櫃門端幾乎沒有餘裕（小於 50 mm），實際裝櫃與關門可能有困難，建議預留空間。']);
+  }
+  items.push(['info', '計算以箱子整齊同方向排列為準，未含棧板、緩衝材與裝卸間隙；正式出貨前請人工確認。']);
+  const icon = { ok: '✔', warn: '⚠', info: 'ℹ' };
+  document.getElementById('check-list').innerHTML =
+    items.map(([t, txt]) => `<li class="chk-${t}"><span class="chk-ic">${icon[t]}</span><span>${txt}</span></li>`).join('');
 }
 
 /* ─────────────────────────────────────
@@ -1624,11 +1756,12 @@ function drawAll(result, cLen, cWid, cHgt) {
     return { ctx, scale, ox:PAD, oy:PADT, cW, cH, W };
   }
 
-  // fromBottom = true：箱子從地板往上堆（前視、側視）
-  function drawBoxGrid(ctx, ox, oy, scale, cols, rows, bW, bH, cH, fromBottom) {
+  // 只畫有箱子的格子；fromBottom = true：從地板往上堆（側視、門端）
+  function drawBoxGrid(ctx, ox, oy, scale, cols, rows, bW, bH, cH, fromBottom, occ) {
     const w = bW * scale, h = bH * scale;
     for (let c = 0; c < cols; c++) {
       for (let r = 0; r < rows; r++) {
+        if (!occ(c, r)) continue;
         const idx = (c*3 + r*7) % FILLS.length;
         const x = ox + c * w;
         const y = fromBottom ? oy + (cH - (r + 1) * bH) * scale : oy + r * h;
@@ -1667,10 +1800,10 @@ function drawAll(result, cLen, cWid, cHgt) {
 
   function drawAxisLabels(ctx, ox, oy, cW, cH, scale, xLabel, yLabel) {
     ctx.fillStyle = TC.axis; ctx.font = '10px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-    ctx.fillText(`← ${xLabel}: ${cW} cm →`, ox + cW*scale/2, oy + cH*scale + 20);
+    ctx.fillText(`← ${xLabel}: ${fmtmm(cW)} mm →`, ox + cW*scale/2, oy + cH*scale + 20);
     ctx.save();
     ctx.translate(16, oy + cH*scale/2); ctx.rotate(-Math.PI/2);
-    ctx.fillText(`← ${yLabel}: ${cH} cm →`, 0, 0);
+    ctx.fillText(`← ${yLabel}: ${fmtmm(cH)} mm →`, 0, 0);
     ctx.restore();
   }
 
@@ -1678,57 +1811,67 @@ function drawAll(result, cLen, cWid, cHgt) {
     ctx.fillStyle = TC.title;
     ctx.font = 'bold 12px "Noto Sans TC","Microsoft JhengHei",sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    ctx.fillText(text, canvasW/2, 8, canvasW - 12);       // 窄畫面自動壓縮，不會超出
+    ctx.fillText(text, canvasW/2, 8, canvasW - 12);
   }
 
-  // 剩餘空間（紅色虛線）；fromBottom 時高度方向的空隙在上方
-  function drawResidual(ctx, ox, oy, scale, cW, cH, usedW, usedH, fromBottom) {
-    const remWcm = round1(cW - usedW), remHcm = round1(cH - usedH);
-    const remW = remWcm * scale, remH = remHcm * scale;
-    const label = (t, x, y) => {
-      ctx.fillStyle = '#FF3B30'; ctx.font = '9px monospace';
+  // 紅色虛線框：整條看過去都沒有箱子的區域
+  //   夠大 → 寫「寬×高」(mm)；窄條 → 只寫厚度「+198」，直的窄條文字轉直
+  function drawEmptyRects(ctx, ox, oy, scale, cH, rects, fromBottom) {
+    ctx.save();
+    for (const r of rects) {
+      const wcm = r.x1 - r.x0, hcm = r.y1 - r.y0;
+      const x = ox + r.x0 * scale, w = wcm * scale, h = hcm * scale;
+      const y = fromBottom ? oy + (cH - r.y1) * scale : oy + r.y0 * scale;
+      if (w < 0.5 || h < 0.5) continue;
+      ctx.fillStyle = 'rgba(255,59,48,0.09)'; ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = 'rgba(255,59,48,0.75)'; ctx.lineWidth = 1.2;
+      ctx.setLineDash([5, 3]); ctx.strokeRect(x + .6, y + .6, Math.max(0, w - 1.2), Math.max(0, h - 1.2)); ctx.setLineDash([]);
+
+      ctx.fillStyle = '#E0281E'; ctx.font = 'bold 10px monospace';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(t, x, y);
-    };
-    if (remW > 2) {
-      const rx = ox + usedW * scale;
-      ctx.fillStyle = 'rgba(255,59,48,0.10)'; ctx.fillRect(rx, oy, remW, cH*scale);
-      ctx.strokeStyle = 'rgba(255,59,48,0.40)'; ctx.lineWidth = 1;
-      ctx.setLineDash([4,3]); ctx.strokeRect(rx, oy, remW, cH*scale); ctx.setLineDash([]);
-      if (remW > 22) label(`+${remWcm}`, rx + remW/2, oy + cH*scale/2);
+      const full = `${fmtmm(wcm)}×${fmtmm(hcm)}`;
+      const fullW = ctx.measureText(full).width;
+      if (w >= fullW + 8 && h >= 16) {                    // 空間夠大：寬×高
+        ctx.fillText(full, x + w / 2, y + h / 2);
+        continue;
+      }
+      const vertical = h > w;                             // 直的窄條
+      const t = `+${fmtmm(vertical ? wcm : hcm)}`;
+      const tw = ctx.measureText(t).width;
+      if (vertical && h >= tw + 6 && w >= 9) {
+        ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.rotate(-Math.PI / 2);
+        ctx.fillText(t, 0, 0); ctx.restore();
+      } else if (!vertical && w >= tw + 6 && h >= 9) {
+        ctx.fillText(t, x + w / 2, y + h / 2);
+      }
     }
-    if (remH > 2) {
-      const ry = fromBottom ? oy : oy + usedH * scale;
-      ctx.fillStyle = 'rgba(255,59,48,0.08)'; ctx.fillRect(ox, ry, usedW*scale, remH);
-      ctx.strokeStyle = 'rgba(255,59,48,0.35)'; ctx.lineWidth = 1;
-      ctx.setLineDash([4,3]); ctx.strokeRect(ox, ry, usedW*scale, remH); ctx.setLineDash([]);
-      if (remH > 16) label(`+${remHcm}`, ox + usedW*scale/2, ry + remH/2);
-    }
+    ctx.restore();
   }
 
+  const G = loadGeometry({ best: result, cLen, cWid, cHgt });
   const owNote = result.ow ? `（受載重限制，實裝 ${result.adj} 箱）` : '';
 
-  // TOP VIEW 頂視圖（長 × 寬）
+  // TOP VIEW 俯視圖（長 × 寬）
   { const {ctx,scale,ox,oy,W} = setupCanvas('top-canvas',cLen,cWid);
     drawTitle(ctx, W, `俯視圖  ${lc} × ${wc} = ${lc*wc} 箱/層${owNote}`);
-    drawBoxGrid(ctx,ox,oy,scale,lc,wc,bLen,bWid,cWid,false);
-    drawResidual(ctx,ox,oy,scale,cLen,cWid,lc*bLen,wc*bWid,false);
+    drawBoxGrid(ctx,ox,oy,scale,lc,wc,bLen,bWid,cWid,false,G.occTop);
+    drawEmptyRects(ctx,ox,oy,scale,cWid,G.top.rects,false);
     drawContainerFrame(ctx,ox,oy,cLen,cWid,scale);
     drawAxisLabels(ctx,ox,oy,cLen,cWid,scale,'長','寬'); }
 
-  // FRONT VIEW 前視圖（寬 × 高，從櫃門看進去）
+  // FRONT VIEW 門端圖（寬 × 高，打開櫃門看進去）
   { const {ctx,scale,ox,oy,W} = setupCanvas('front-canvas',cWid,cHgt);
-    drawTitle(ctx, W, `門端視圖  ${wc} × ${hc} 層 = ${wc*hc} 箱/排`);
-    drawBoxGrid(ctx,ox,oy,scale,wc,hc,bWid,bHgt,cHgt,true);
-    drawResidual(ctx,ox,oy,scale,cWid,cHgt,wc*bWid,hc*bHgt,true);
+    drawTitle(ctx, W, `門端圖  ${wc} × ${hc} 層 = ${wc*hc} 箱/排`);
+    drawBoxGrid(ctx,ox,oy,scale,wc,hc,bWid,bHgt,cHgt,true,G.occFront);
+    drawEmptyRects(ctx,ox,oy,scale,cHgt,G.front.rects,true);
     drawContainerFrame(ctx,ox,oy,cWid,cHgt,scale);
     drawAxisLabels(ctx,ox,oy,cWid,cHgt,scale,'寬','高'); }
 
   // SIDE VIEW 側視圖（長 × 高）
   { const {ctx,scale,ox,oy,W} = setupCanvas('side-canvas',cLen,cHgt);
     drawTitle(ctx, W, `側視圖  ${lc} 排 × ${hc} 層${owNote}`);
-    drawBoxGrid(ctx,ox,oy,scale,lc,hc,bLen,bHgt,cHgt,true);
-    drawResidual(ctx,ox,oy,scale,cLen,cHgt,lc*bLen,hc*bHgt,true);
+    drawBoxGrid(ctx,ox,oy,scale,lc,hc,bLen,bHgt,cHgt,true,G.occSide);
+    drawEmptyRects(ctx,ox,oy,scale,cHgt,G.side.rects,true);
     drawContainerFrame(ctx,ox,oy,cLen,cHgt,scale);
     drawAxisLabels(ctx,ox,oy,cLen,cHgt,scale,'長','高'); }
 
@@ -1863,6 +2006,24 @@ function render3D(canvasId, yaw, pitch, zoom, rowsShown, layersShown, titleText)
       }
   items.sort((a, b) => b.d - a.d);       // 由遠到近畫（畫家演算法）
 
+  // 最後一排箱子位置（目前畫面上顯示的）→ 紅框；櫃門 → 橘框
+  let lastRow = -1;
+  for (let i = Math.min(lc, rowsShown) - 1; i >= 0; i--) if (has(i, 0, 0)) { lastRow = i; break; }
+  const lastX = (lastRow + 1) * bl;
+  const plane = (x, fill, stroke, lw, dash) => {
+    const q = [[x,0,0],[x,cWid,0],[x,cWid,cHgt],[x,0,cHgt]].map(p => P(...p));
+    ctx.beginPath(); q.forEach((p, n) => n ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    ctx.setLineDash(dash || []); ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); ctx.setLineDash([]);
+  };
+  const doorFacing = nDepth(1, 0, 0) <= 0;     // 從櫃門側看過來時，框在箱子前面
+  const drawFrames = () => {
+    if (lastRow >= 0 && cLen - lastX > 0.05)
+      plane(lastX, 'rgba(255,59,48,0.10)', '#FF3B30', 2, [6, 4]);
+    plane(cLen, 'rgba(255,159,10,0.06)', '#FF9F0A', 2.5);
+  };
+  if (!doorFacing) drawFrames();                // 背面時先畫，箱子會蓋在上面
+
   const pxSize = Math.min(bl, bw, bh) * scale;
   const strokeOn = pxSize > 3.5;
   ctx.lineJoin = 'round';
@@ -1881,6 +2042,16 @@ function render3D(canvasId, yaw, pitch, zoom, rowsShown, layersShown, titleText)
     }
   }
 
+  if (doorFacing) drawFrames();
+
+  // 櫃門端淨空長度標示（紅框與櫃門框之間）
+  if (lastRow >= 0 && cLen - lastX > 0.05) {
+    const mid = P((lastX + cLen) / 2, cWid, 0);
+    ctx.fillStyle = '#E0281E'; ctx.font = 'bold 11px "Noto Sans TC","Microsoft JhengHei",sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText(`櫃門端淨空 ${fmtmm(cLen - lastX)} mm`, mid[0], mid[1] + 14);
+  }
+
   // 貨櫃外框（12 條邊）
   const E = [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
   ctx.strokeStyle = '#007AFF'; ctx.lineWidth = 1.6;
@@ -1889,12 +2060,15 @@ function render3D(canvasId, yaw, pitch, zoom, rowsShown, layersShown, titleText)
     ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
   });
 
+  // 橘色櫃門框最後再描一次，不被藍色外框蓋住
+  plane(cLen, null, '#FF9F0A', 2.8);
+
   // 櫃門位置標示
   const door = P(cLen, cWid / 2, cHgt);
   if (nDepth(1, 0, 0) > -0.8) {          // 正對櫃門看時不標，以免蓋住箱子
   ctx.fillStyle = '#FF9F0A'; ctx.font = 'bold 12px "Noto Sans TC",sans-serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-  ctx.fillText('▼ 櫃門', door[0], door[1] - 4);
+  ctx.fillText('▼ 櫃門', door[0], door[1] - 12);
   }
 
   // 標題與數量
