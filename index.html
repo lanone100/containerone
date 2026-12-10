@@ -997,6 +997,107 @@ html, body { overflow-x: hidden; }
   box-shadow: inset 0 0 0 1px rgba(10,132,255,0.55), 0 4px 14px rgba(0,0,0,0.35);
 }
 .type-tab:focus-visible, .vtab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* ═══════════════════════════════════════
+   裝載示意圖：膠囊分頁（參考圖樣式）
+═══════════════════════════════════════ */
+.card-head-icon.soft { background: rgba(94,92,230,0.14); font-size: 17px; }
+[data-theme="dark"] .card-head-icon.soft { background: rgba(140,138,255,0.22); }
+.view-card .card-head-title { font-size: 17px; font-weight: 700; }
+
+.view-tabs {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  background: transparent !important; border: none !important; padding: 0;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  margin-bottom: 16px;
+}
+.vtab {
+  flex: 0 0 auto;
+  padding: 9px 20px;
+  border-radius: 999px;
+  font-size: 14px; font-weight: 700; letter-spacing: 0.02em;
+  font-family: 'Noto Sans TC','Microsoft JhengHei','PingFang TC',sans-serif;
+  color: var(--t2);
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 1px 3px rgba(31,38,135,0.06);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition: background .18s, color .18s, box-shadow .18s, transform .12s;
+}
+.vtab:hover { background: rgba(255,255,255,0.75); }
+[data-theme="dark"] .vtab:hover { background: rgba(255,255,255,0.10); }
+.vtab:active { transform: scale(0.96); }
+.vtab.active,
+[data-theme="dark"] .vtab.active {
+  background: #007AFF; color: #fff; border-color: #007AFF;
+  box-shadow: 0 4px 14px rgba(0,122,255,0.35);
+}
+
+/* 裝載明細（原「說明」分頁，改為可展開區塊） */
+.info-box { margin-top: 14px; }
+.info-box summary {
+  cursor: pointer; list-style: none; user-select: none;
+  font-size: 13px; font-weight: 600; color: var(--t2);
+  padding: 9px 14px; border-radius: 10px;
+  background: var(--glass-soft); border: 1px solid var(--glass-border);
+}
+.info-box summary::-webkit-details-marker { display: none; }
+.info-box summary::before { content: '▸ '; color: var(--t3); }
+.info-box[open] summary::before { content: '▾ '; }
+.info-box #info-detail { margin-top: 8px; }
+
+/* 窄手機：膠囊縮小，五顆盡量一排 */
+@media (max-width: 420px) {
+  .view-tabs { gap: 6px; }
+  .vtab { padding: 8px 12px; font-size: 13px; }
+}
+@media (min-width: 1024px) {
+  .vtab { padding: 9px 22px; font-size: 14px; }
+}
+/* ═══════════════════════════════════════
+   按鈕統一：選中／按下 = 藍底白字
+═══════════════════════════════════════ */
+/* 貨櫃類型（20GP／40GP／40HQ／45HQ） */
+.type-tab { transition: background .18s, color .18s, box-shadow .18s, transform .12s; }
+.type-tab:hover:not(.active) { background: rgba(0,122,255,0.08); color: var(--accent); }
+.type-tab:active { transform: scale(0.96); }
+.type-tab.active,
+[data-theme="dark"] .type-tab.active {
+  background: #007AFF !important; color: #fff !important;
+  box-shadow: 0 4px 14px rgba(0,122,255,0.35) !important;
+}
+.type-tab.active .sub,
+[data-theme="dark"] .type-tab.active .sub { color: rgba(255,255,255,0.82) !important; }
+
+/* 3D 控制鈕（重設視角／放大／縮小）：膠囊外型，滑過淡藍、按下藍底白字 */
+.d3-btn {
+  border-radius: 999px; padding: 8px 16px; font-size: 13px; font-weight: 600;
+  color: var(--t2); background: var(--glass-strong); border: 1px solid var(--glass-border);
+  transition: background .15s, color .15s, box-shadow .15s, transform .12s;
+}
+.d3-btn:hover { background: rgba(0,122,255,0.10); color: var(--accent); border-color: rgba(0,122,255,0.35); }
+.d3-btn:active, .d3-btn.pressed {
+  background: #007AFF; color: #fff; border-color: #007AFF;
+  box-shadow: 0 4px 12px rgba(0,122,255,0.35); transform: scale(0.96);
+}
+
+/* 裝載明細：展開時藍底白字 */
+.info-box summary { transition: background .18s, color .18s; }
+.info-box summary:hover { color: var(--accent); }
+.info-box[open] summary { background: #007AFF; color: #fff; border-color: #007AFF; }
+.info-box[open] summary::before { color: rgba(255,255,255,0.85); }
+
+/* 主題切換鈕：滑過淡藍 */
+.theme-btn:hover { background: rgba(0,122,255,0.12); }
+
+/* 鍵盤操作時的焦點框 */
+.d3-btn:focus-visible, .info-box summary:focus-visible, .theme-btn:focus-visible, .calc-btn:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+
+@media (max-width: 380px) {
+  .d3-btn { padding: 7px 12px; font-size: 12.5px; }
+}
 </style>
 </head>
 <body>
@@ -1174,31 +1275,29 @@ html, body { overflow-x: hidden; }
     </div><!-- /res-table -->
 
     <div class="res-view">
-    <div class="section-label">裝載示意圖</div>
-    <div class="card">
+    <div class="card view-card">
       <div class="card-head open" onclick="toggleCard(this)">
-        <div class="card-head-icon indigo">🗺</div>
-        <span class="card-head-title">視圖預覽</span>
+        <div class="card-head-icon soft">🗺️</div>
+        <span class="card-head-title">裝載示意圖</span>
         <span class="chevron">▼</span>
       </div>
       <div class="card-body">
-        <div class="view-tabs">
-          <div class="vtab active" data-view="3d" onclick="switchView(this)">3D視圖</div>
-          <div class="vtab" data-view="top" onclick="switchView(this)">頂視圖</div>
-          <div class="vtab" data-view="front" onclick="switchView(this)">前視圖</div>
-          <div class="vtab" data-view="side" onclick="switchView(this)">側視圖</div>
-          <div class="vtab" data-view="info" onclick="switchView(this)">說明</div>
+        <div class="view-tabs" role="tablist" aria-label="視圖切換">
+          <button type="button" class="vtab active" role="tab" aria-selected="true"  data-view="3d"    onclick="switchView(this)">3D 互動</button>
+          <button type="button" class="vtab"        role="tab" aria-selected="false" data-view="iso"   onclick="switchView(this)">等角圖</button>
+          <button type="button" class="vtab"        role="tab" aria-selected="false" data-view="top"   onclick="switchView(this)">俯視</button>
+          <button type="button" class="vtab"        role="tab" aria-selected="false" data-view="side"  onclick="switchView(this)">側視</button>
+          <button type="button" class="vtab"        role="tab" aria-selected="false" data-view="front" onclick="switchView(this)">門端</button>
         </div>
-        <div class="view-panel active" id="v-3d">
-          <div class="view-title">3D 立體圖 — 拖曳旋轉，可模擬裝櫃順序</div>
+
+        <!-- 3D 互動 -->
+        <div class="view-panel active" id="v-3d" role="tabpanel">
+          <div class="view-title">3D 互動 — 拖曳旋轉、滾輪縮放，可模擬裝櫃順序</div>
           <div class="canvas-wrap"><canvas id="d3-canvas"></canvas></div>
           <div class="d3-bar">
-            <button class="d3-btn" onclick="set3DView('iso')">立體</button>
-            <button class="d3-btn" onclick="set3DView('door')">從櫃門看</button>
-            <button class="d3-btn" onclick="set3DView('side')">側面</button>
-            <button class="d3-btn" onclick="set3DView('top')">俯視</button>
-            <button class="d3-btn" onclick="zoom3D(1.2)">＋ 放大</button>
-            <button class="d3-btn" onclick="zoom3D(1/1.2)">－ 縮小</button>
+            <button type="button" class="d3-btn" onclick="reset3DView()">↺ 重設視角</button>
+            <button type="button" class="d3-btn" onclick="zoom3D(1.2)">＋ 放大</button>
+            <button type="button" class="d3-btn" onclick="zoom3D(1/1.2)">－ 縮小</button>
           </div>
           <div class="d3-slider">
             <span>裝到第幾排</span>
@@ -1212,19 +1311,33 @@ html, body { overflow-x: hidden; }
           </div>
           <div class="d3-hint">排數從櫃底（最內側）往櫃門方向算；同一層的箱子顏色相同。</div>
         </div>
-        <div class="view-panel" id="v-top">
-          <div class="view-title">頂視圖（俯視）— 長 × 寬</div>
-          <div class="canvas-wrap"><canvas id="top-canvas" width="600" height="179"></canvas></div>
+
+        <!-- 等角圖 -->
+        <div class="view-panel" id="v-iso" role="tabpanel">
+          <div class="view-title">等角圖 — 標準等角投影（固定視角），適合截圖放進報告</div>
+          <div class="canvas-wrap"><canvas id="iso-canvas"></canvas></div>
         </div>
-        <div class="view-panel" id="v-front">
-          <div class="view-title">前視圖 — 寬 × 高</div>
-          <div class="canvas-wrap"><canvas id="front-canvas" width="270" height="320"></canvas></div>
+
+        <!-- 俯視 -->
+        <div class="view-panel" id="v-top" role="tabpanel">
+          <div class="view-title">俯視圖 — 長 × 寬（從上往下看，每層排法）</div>
+          <div class="canvas-wrap"><canvas id="top-canvas"></canvas></div>
         </div>
-        <div class="view-panel" id="v-side">
-          <div class="view-title">側視圖 — 長 × 高</div>
-          <div class="canvas-wrap"><canvas id="side-canvas" width="600" height="195"></canvas></div>
+
+        <!-- 側視 -->
+        <div class="view-panel" id="v-side" role="tabpanel">
+          <div class="view-title">側視圖 — 長 × 高（從側面看，排數與層數）</div>
+          <div class="canvas-wrap"><canvas id="side-canvas"></canvas></div>
         </div>
-        <div class="view-panel" id="v-info">
+
+        <!-- 門端 -->
+        <div class="view-panel" id="v-front" role="tabpanel">
+          <div class="view-title">門端視圖 — 寬 × 高（打開櫃門看進去）</div>
+          <div class="canvas-wrap"><canvas id="front-canvas"></canvas></div>
+        </div>
+
+        <details class="info-box">
+          <summary>裝載明細</summary>
           <div id="info-detail">貨櫃類型：40HQ<br>
 貨櫃內尺寸：1201 × 234 × 269 cm<br>
 最大載重：26000 kg<br>
@@ -1238,7 +1351,7 @@ html, body { overflow-x: hidden; }
 軸向排列：20×7×6（長×寬×高）<br>
 總重量：12600 kg<br>
 空間利用率：80.0%</div>
-        </div>
+        </details>
       </div>
     </div>
 
@@ -1327,9 +1440,10 @@ function syncTypeTab() {
 }
 
 function switchView(el) {
-  document.querySelectorAll('.vtab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.vtab').forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
   document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
   el.classList.add('active');
+  el.setAttribute('aria-selected', 'true');
   document.getElementById('v-' + el.dataset.view).classList.add('active');
 }
 
@@ -1596,7 +1710,7 @@ function drawAll(result, cLen, cWid, cHgt) {
 
   // TOP VIEW 頂視圖（長 × 寬）
   { const {ctx,scale,ox,oy,W} = setupCanvas('top-canvas',cLen,cWid);
-    drawTitle(ctx, W, `頂視圖（俯視）  ${lc} × ${wc} = ${lc*wc} 箱/層${owNote}`);
+    drawTitle(ctx, W, `俯視圖  ${lc} × ${wc} = ${lc*wc} 箱/層${owNote}`);
     drawBoxGrid(ctx,ox,oy,scale,lc,wc,bLen,bWid,cWid,false);
     drawResidual(ctx,ox,oy,scale,cLen,cWid,lc*bLen,wc*bWid,false);
     drawContainerFrame(ctx,ox,oy,cLen,cWid,scale);
@@ -1604,7 +1718,7 @@ function drawAll(result, cLen, cWid, cHgt) {
 
   // FRONT VIEW 前視圖（寬 × 高，從櫃門看進去）
   { const {ctx,scale,ox,oy,W} = setupCanvas('front-canvas',cWid,cHgt);
-    drawTitle(ctx, W, `前視圖  ${wc} × ${hc} 層 = ${wc*hc} 箱/排`);
+    drawTitle(ctx, W, `門端視圖  ${wc} × ${hc} 層 = ${wc*hc} 箱/排`);
     drawBoxGrid(ctx,ox,oy,scale,wc,hc,bWid,bHgt,cHgt,true);
     drawResidual(ctx,ox,oy,scale,cWid,cHgt,wc*bWid,hc*bHgt,true);
     drawContainerFrame(ctx,ox,oy,cWid,cHgt,scale);
@@ -1618,8 +1732,9 @@ function drawAll(result, cLen, cWid, cHgt) {
     drawContainerFrame(ctx,ox,oy,cLen,cHgt,scale);
     drawAxisLabels(ctx,ox,oy,cLen,cHgt,scale,'長','高'); }
 
-  // 3D VIEW
+  // 3D VIEWS
   draw3D();
+  drawIso();
 }
 
 /* ─────────────────────────────────────
@@ -1639,33 +1754,29 @@ function shade(hex, f) {
   return `rgb(${r},${g},${b})`;
 }
 
-function set3DView(v) {
-  const views = { iso:[-0.75,0.42], door:[-Math.PI/2,0.18], side:[0,0.12], top:[-Math.PI/2,1.5] };
-  [V3.yaw, V3.pitch] = views[v];
-  V3.zoom = 1;
+function flashBtn(btn) {
+  if (!btn) return;
+  btn.classList.add('pressed');
+  setTimeout(() => btn.classList.remove('pressed'), 180);
+}
+document.addEventListener('click', e => { const b = e.target.closest('.d3-btn'); if (b) flashBtn(b); });
+
+function reset3DView() {
+  V3.yaw = -0.75; V3.pitch = 0.42; V3.zoom = 1;
   draw3D();
 }
 function zoom3D(f) { V3.zoom = Math.max(0.4, Math.min(5, V3.zoom * f)); draw3D(); }
 
-function draw3D() {
+// 共用 3D 繪圖：互動視圖與等角圖都用這支
+function render3D(canvasId, yaw, pitch, zoom, rowsShown, layersShown, titleText) {
   const st = window._lastCalcState;
-  const canvas = document.getElementById('d3-canvas');
-  if (!st || !canvas) return;
+  const canvas = document.getElementById(canvasId);
+  if (!st || !canvas) return 0;
   const { best, cLen, cWid, cHgt } = st;
   const [bl, bw, bh] = best.boxDims;
   const [lc, wc, hc] = best.counts;
   const TC = getThemeColors();
 
-  // 新的計算結果 → 滑桿重設為全部顯示
-  const rowsEl = document.getElementById('d3-rows');
-  const layEl  = document.getElementById('d3-layers');
-  const key = [cLen,cWid,cHgt,bl,bw,bh,best.adj].join(',');
-  if (V3.key !== key) {
-    V3.key = key;
-    rowsEl.max = Math.max(1, lc); rowsEl.value = Math.max(1, lc);
-    layEl.max  = Math.max(1, hc); layEl.value  = Math.max(1, hc);
-  }
-  const rowsShown = +rowsEl.value, layersShown = +layEl.value;
 
   // 超重時只畫得到 adj 箱（依裝櫃順序：由內往外一排一排、每排由下往上）
   const limit = best.adj;
@@ -1679,8 +1790,6 @@ function draw3D() {
   for (let i = 0; i < Math.min(lc, rowsShown); i++)
     for (let k = 0; k < Math.min(hc, layersShown); k++)
       for (let j = 0; j < wc; j++) if (has(i, j, k)) shownCount++;
-  document.getElementById('d3-rows-v').textContent = `${rowsShown}/${lc}`;
-  document.getElementById('d3-layers-v').textContent = `${layersShown}/${hc}`;
 
   // canvas 尺寸（高解析度螢幕也清晰）
   const W = viewWidth(), H = isDesktop() ? 480 : (window.innerWidth < 480 ? 300 : 360);
@@ -1692,10 +1801,10 @@ function draw3D() {
   ctx.fillStyle = TC.bg; ctx.fillRect(0, 0, W, H);
 
   // 投影（正投影）
-  const cy = Math.cos(V3.yaw), sy = Math.sin(V3.yaw);
-  const cp = Math.cos(V3.pitch), sp = Math.sin(V3.pitch);
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
   const diag = Math.hypot(cLen, cWid, cHgt);
-  const scale = Math.min((W - 30) / diag, (H - 60) / (diag * 0.62)) * V3.zoom;
+  const scale = Math.min((W - 30) / diag, (H - 60) / (diag * 0.62)) * zoom;
   const mx = cLen / 2, my = cWid / 2, mz = cHgt / 2;
   const sx0 = W / 2, sy0 = H / 2 + 10;
   function P(x, y, z) {
@@ -1798,13 +1907,38 @@ function draw3D() {
     ctx.textAlign = 'left'; ctx.textBaseline = 'top';
   }
   ctx.fillStyle = TC.title; ctx.font = 'bold 12px "Noto Sans TC","Microsoft JhengHei",sans-serif';
-  ctx.fillText(`3D 立體圖  ${lc}×${wc}×${hc}（長×寬×高）`, 10, 8, W - 20);
+  ctx.fillText(`${titleText}  ${lc}×${wc}×${hc}（長×寬×高）`, 10, 8, W - 20);
   ctx.fillStyle = TC.axis; ctx.font = '11px "Noto Sans TC",sans-serif';
   ctx.fillText(`目前顯示 ${shownCount} / ${best.adj} 箱`, 10, 26);
   if (best.ow) {
     ctx.fillStyle = '#FF3B30';
     ctx.fillText(`⚠ 受載重限制：只畫出 ${best.adj} 箱（空間可放 ${best.total} 箱）`, 10, 42, W - 20);
   }
+  return shownCount;
+}
+
+// 3D 互動：讀取滑桿 → 繪圖
+function draw3D() {
+  const st = window._lastCalcState;
+  if (!st) return;
+  const { best, cLen, cWid, cHgt } = st;
+  const [lc, , hc] = best.counts;
+  const rowsEl = document.getElementById('d3-rows');
+  const layEl  = document.getElementById('d3-layers');
+  const key = [cLen,cWid,cHgt,...best.boxDims,best.adj].join(',');
+  if (V3.key !== key) {                     // 新的計算結果 → 滑桿重設為全部顯示
+    V3.key = key;
+    rowsEl.max = Math.max(1, lc); rowsEl.value = Math.max(1, lc);
+    layEl.max  = Math.max(1, hc); layEl.value  = Math.max(1, hc);
+  }
+  document.getElementById('d3-rows-v').textContent = `${rowsEl.value}/${lc}`;
+  document.getElementById('d3-layers-v').textContent = `${layEl.value}/${hc}`;
+  render3D('d3-canvas', V3.yaw, V3.pitch, V3.zoom, +rowsEl.value, +layEl.value, '3D 互動');
+}
+
+// 等角圖：固定標準等角視角（水平 45°、俯角 35.26°），顯示全部箱子
+function drawIso() {
+  render3D('iso-canvas', -Math.PI / 4, Math.atan(1 / Math.SQRT2), 1, Infinity, Infinity, '等角圖');
 }
 
 // 拖曳旋轉（滑鼠、觸控都可以）
